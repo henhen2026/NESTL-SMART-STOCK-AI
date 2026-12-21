@@ -8,7 +8,7 @@ Aplikasi ini menunjukkan bagaimana satu *loop* AI yang tertutup — **sinyal →
 
 | Layanan | Lokasi |
 | --- | --- |
-| Repository GitHub | <https://github.com/Xandro0212/nestle-smart-stock-ai> |
+| Repository GitHub | <https://github.com/henhen2026/NESTL-SMART-STOCK-AI> |
 | Aplikasi (Vercel) | <https://nestle-smart-stock-ai.vercel.app> |
 | Database Neon | Proyek `nestle-smart-stock-ai`, region `aws-ap-southeast-1` (Singapore) |
 
@@ -276,7 +276,7 @@ Folder ini adalah **repositori mandiri** (`git init` di dalam `nestle-smart-stoc
 
 ### GitHub
 
-Repositori: <https://github.com/Xandro0212/nestle-smart-stock-ai>
+Repositori: <https://github.com/henhen2026/NESTL-SMART-STOCK-AI>
 
 ```bash
 git add .
