@@ -284,7 +284,7 @@ git commit -m "feat: Nestlé Smart Stock AI — Next.js 16 + Neon, dwibahasa ID/
 git push -u origin main
 ```
 
-CI (`.github/workflows/ci.yml`) menjalankan `npm ci`, `npm run typecheck`, dan `npm run build` pada setiap push/PR ke `main` tanpa membutuhkan `DATABASE_URL` (mode demo).
+Workflow CI tersedia di `.github/workflows/ci.yml` dan menjalankan `npm ci`, `npm run typecheck`, serta `npm run build` pada setiap push/PR ke `main` tanpa membutuhkan `DATABASE_URL` (mode demo). Workflow ini perlu di-commit dengan token GitHub yang memiliki scope `workflow` (mis. `gh auth refresh -s workflow`).
 
 ### Vercel
 
