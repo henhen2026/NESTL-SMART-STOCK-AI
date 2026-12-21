@@ -1,0 +1,8 @@
+import { cookies } from 'next/headers'
+import { LOCALE_COOKIE, normalizeLocale, type Locale } from '@/lib/i18n/config'
+
+/** Membaca preferensi bahasa dari cookie. Default: Bahasa Indonesia. */
+export async function getLocale(): Promise<Locale> {
+  const cookieStore = await cookies()
+  return normalizeLocale(cookieStore.get(LOCALE_COOKIE)?.value)
+}
