@@ -108,7 +108,7 @@ export default async function LoginPage({
           </div>
 
           <h2>{a.title}</h2>
-          <p className="auth-sub">{configured ? a.subtitleLive : a.subtitleDemo}</p>
+          {!configured ? <p className="auth-sub">{a.subtitleDemo}</p> : null}
 
           <LoginForm configured={configured} next={next} />
         </div>

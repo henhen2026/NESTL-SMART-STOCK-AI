@@ -90,8 +90,6 @@ const id = {
       'Studi kasus independen “AI in Business”. Bukan afiliasi resmi PT Nestlé Indonesia. Seluruh angka pada mode demo maupun pratinjau di atas adalah data sintetis.',
     back: 'Kembali ke beranda',
     title: 'Masuk ke workspace',
-    subtitleLive:
-      'Gunakan akun yang terdaftar di database Neon proyek Anda (tabel app_users). Belum punya akun? Jalankan scripts/create-user.mjs atau lihat panduan di README.',
     subtitleDemo:
       'Saat ini aplikasi berjalan dalam demo mode karena database Neon (DATABASE_URL) belum dikonfigurasi. Anda tetap dapat menjelajahi seluruh fitur sebagai tamu demo.',
     noConfigTitle: 'Database Neon belum dikonfigurasi.',
@@ -107,13 +105,20 @@ const id = {
     submit: 'Masuk',
     divider: 'atau',
     demoText:
-      'Ingin langsung melihat dashboard? Masuk sebagai tamu demo dengan data sintetis (hanya-baca, tanpa mengubah database Neon). Sesi berlaku 8 jam. Untuk mencoba menambah atau mengubah data, gunakan akun user di atas.',
+      'Ingin langsung melihat dashboard? Masuk sebagai tamu demo dengan data sintetis (hanya-baca, tanpa mengubah database Neon). Sesi berlaku 8 jam. Untuk mencoba menambah atau mengubah data, gunakan akun siap pakai di atas.',
     demoButton: 'Masuk dengan Mode Demo',
-    accountsTitle: 'Akun user siap pakai',
+    accountsTitle: 'Akun siap pakai: Admin & User',
     accountsText:
-      'Mode demo bersifat hanya-baca. Untuk menambah atau mengubah data (produk, lokasi, stok, alert, skenario, proyek), masuk dengan salah satu akun user live di bawah — klik “Masuk cepat” untuk langsung ke dashboard user.',
+      'Mode demo bersifat hanya-baca. Untuk mencoba semua fitur (admin: kelola pengguna & audit log; user: tambah/ubah produk, lokasi, stok, alert, skenario, proyek), masuk dengan salah satu akun di bawah — klik “Masuk cepat”.',
     accountsQuick: 'Masuk cepat',
     accounts: [
+      {
+        name: 'Administrator',
+        role: 'Admin Console',
+        access: 'Kelola pengguna, audit log, ringkasan sistem',
+        email: 'admin@smartstock.local',
+        password: 'AdminSmartStock#2026',
+      },
       {
         name: 'Budi Santoso',
         role: 'Supply Chain Manager',
@@ -1472,8 +1477,6 @@ const en: Dictionary = {
       'Independent “AI in Business” case study. Not officially affiliated with PT Nestlé Indonesia. All figures in demo mode and the preview above are synthetic data.',
     back: 'Back to home',
     title: 'Sign in to the workspace',
-    subtitleLive:
-      'Use an account registered in your project’s Neon database (app_users table). No account yet? Run scripts/create-user.mjs or see the guide in the README.',
     subtitleDemo:
       'The app is currently running in demo mode because the Neon database (DATABASE_URL) has not been configured. You can still explore every feature as a demo guest.',
     noConfigTitle: 'The Neon database is not configured.',
@@ -1489,13 +1492,20 @@ const en: Dictionary = {
     submit: 'Sign in',
     divider: 'or',
     demoText:
-      'Want to see the dashboard right away? Enter as a demo guest with synthetic data (read-only, never changes the Neon database). The session lasts 8 hours. To try adding or editing data, use a user account below.',
+      'Want to see the dashboard right away? Enter as a demo guest with synthetic data (read-only, never changes the Neon database). The session lasts 8 hours. To try adding or editing data, use one of the ready-to-use accounts above.',
     demoButton: 'Enter Demo Mode',
-    accountsTitle: 'Ready-to-use user accounts',
+    accountsTitle: 'Ready-to-use accounts: Admin & User',
     accountsText:
-      'Demo mode is read-only. To add or edit data (products, locations, stock, alerts, scenarios, projects), sign in with one of the live user accounts below — click “Quick sign in” to go straight to the user dashboard.',
+      'Demo mode is read-only. To try every feature (admin: manage users & audit log; user: add/edit products, locations, stock, alerts, scenarios, projects), sign in with one of the accounts below — click “Quick sign in”.',
     accountsQuick: 'Quick sign in',
     accounts: [
+      {
+        name: 'Administrator',
+        role: 'Admin Console',
+        access: 'User management, audit log, system overview',
+        email: 'admin@smartstock.local',
+        password: 'AdminSmartStock#2026',
+      },
       {
         name: 'Budi Santoso',
         role: 'Supply Chain Manager',
