@@ -151,7 +151,7 @@ export function ForecastChart({
   for (let i = 0; i < n; i += xStep) xLabelIdx.add(i)
   const lastIdx = n - 1
   const prevShown = [...xLabelIdx].filter((i) => i <= lastIdx).pop()
-  if (prevShown === undefined || lastIdx - prevShown >= Math.max(1, Math.floor(xStep / 2))) {
+  if (prevShown === undefined || lastIdx - prevShown >= Math.max(2, Math.floor(xStep / 2))) {
     xLabelIdx.add(lastIdx)
   }
 
