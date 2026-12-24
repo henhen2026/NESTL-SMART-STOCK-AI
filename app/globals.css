@@ -375,15 +375,51 @@ img, svg {
   overflow: hidden;
 }
 
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(1100px 560px at 82% -10%, rgba(201, 234, 110, 0.16), transparent 62%),
+    radial-gradient(900px 500px at -5% 100%, rgba(198, 43, 60, 0.16), transparent 60%),
+    linear-gradient(100deg, rgba(10, 24, 20, 0.93) 0%, rgba(10, 24, 20, 0.86) 34%, rgba(10, 24, 20, 0.5) 68%, rgba(10, 24, 20, 0.36) 100%);
+}
+
 .hero::after {
   content: "";
   position: absolute;
   inset: 0;
+  z-index: 2;
   background-image:
     linear-gradient(rgba(246, 242, 233, 0.045) 1px, transparent 1px),
     linear-gradient(90deg, rgba(246, 242, 233, 0.045) 1px, transparent 1px);
   background-size: 72px 72px;
   mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.55), transparent 78%);
+  pointer-events: none;
+}
+
+/* Latar belakang video YouTube (dekoratif): iframe 16:9 diskalakan agar
+   selalu menutupi seluruh hero tanpa distorsi. */
+.hero-video {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: #0a1814;
+  container-type: size;
+}
+
+.hero-video iframe {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100cqw, 177.78cqh);
+  height: max(100cqh, 56.25cqw);
+  border: 0;
+  transform: translate(-50%, -50%);
   pointer-events: none;
 }
 
@@ -419,7 +455,7 @@ img, svg {
 
 .hero-inner {
   position: relative;
-  z-index: 2;
+  z-index: 3;
   display: grid;
   grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
   gap: 56px;
@@ -2037,4 +2073,6 @@ img, svg {
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
   }
+  /* Pengguna yang memilih gerakan minimal melihat latar statis (tanpa video autoplay). */
+  .hero-video { display: none; }
 }

@@ -10,6 +10,12 @@ import { interpolate } from '@/lib/i18n/format'
 import { getLocale } from '@/lib/i18n/server'
 import { simulateScenario } from '@/lib/simulation'
 
+const HERO_VIDEO_ID = 'yGzNd62H8yU'
+const HERO_VIDEO_SRC =
+  `https://www.youtube-nocookie.com/embed/${HERO_VIDEO_ID}` +
+  `?autoplay=1&mute=1&controls=0&loop=1&playlist=${HERO_VIDEO_ID}` +
+  '&playsinline=1&modestbranding=1&rel=0&iv_load_policy=3&disablekb=1&fs=0&cc_load_policy=0'
+
 const MODULE_ICONS: IconName[] = ['dashboard', 'forecast', 'inventory', 'planner', 'alerts', 'data']
 const MODULE_HREFS: string[] = [
   '/login?next=/dashboard',
@@ -58,6 +64,16 @@ export default async function LandingPage() {
       {/* Hero                                                               */}
       {/* ------------------------------------------------------------------ */}
       <section className="hero">
+        <div className="hero-video" aria-hidden="true">
+          <iframe
+            src={HERO_VIDEO_SRC}
+            title=""
+            tabIndex={-1}
+            loading="eager"
+            allow="autoplay; encrypted-media; picture-in-picture"
+            referrerPolicy="strict-origin-when-cross-origin"
+          />
+        </div>
         <nav className="landing-nav" aria-label={l.navAria}>
           <Brand href="/" light />
           <div className="landing-nav-links">
