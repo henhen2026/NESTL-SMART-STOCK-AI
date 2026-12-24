@@ -1,7 +1,5 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
-import { Icon } from '@/components/icons'
-import { DemoBanner, EmptyState, PageHeader } from '@/components/ui'
+import { DemoBanner, EmptyState } from '@/components/ui'
 import { requireViewer } from '@/lib/auth'
 import { getDashboardData } from '@/lib/data/dashboard'
 import { getDictionary } from '@/lib/i18n/dictionaries'
@@ -26,18 +24,6 @@ export default async function PlannerPage() {
 
   return (
     <>
-      <PageHeader
-        eyebrow={p.eyebrow}
-        title={p.title}
-        description={p.description}
-        actions={
-          <Link href="/dashboard/manage?tab=scenarios" className="btn btn-outline btn-sm">
-            <Icon name="planner" size={15} />
-            {t.manage.quick.saveScenario}
-          </Link>
-        }
-      />
-
       <DemoBanner isDemo={data.isDemo} />
 
       {data.inventory.length === 0 ? (

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Icon } from '@/components/icons'
-import { DemoBanner, Notice, PageHeader } from '@/components/ui'
+import { DemoBanner, Notice } from '@/components/ui'
 import { canManageMaster, canManageOperations, requireViewer } from '@/lib/auth'
 import { getDashboardData } from '@/lib/data/dashboard'
 import { getManageData } from '@/lib/data/master'
@@ -37,18 +37,6 @@ export default async function ManagePage({
 
   return (
     <>
-      <PageHeader
-        eyebrow={m.eyebrow}
-        title={m.title}
-        description={m.description}
-        actions={
-          <Link href="/dashboard" className="btn btn-outline btn-sm">
-            <Icon name="dashboard" size={15} />
-            {m.back}
-          </Link>
-        }
-      />
-
       <DemoBanner isDemo={data.isDemo} />
 
       {data.isDemo || !manage.isLive ? (

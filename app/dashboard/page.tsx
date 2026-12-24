@@ -2,12 +2,11 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { DonutChart, ForecastChart, type DonutSegment } from '@/components/charts'
 import { Icon, type IconName } from '@/components/icons'
-import { DemoBanner, EmptyState, KpiCard, PageHeader, SeverityBadge, StatusBadge } from '@/components/ui'
+import { DemoBanner, EmptyState, KpiCard, SeverityBadge, StatusBadge } from '@/components/ui'
 import { requireViewer } from '@/lib/auth'
 import { getDashboardData } from '@/lib/data/dashboard'
 import { getManageData, type ProjectStatus } from '@/lib/data/master'
 import {
-  formatDateLong,
   formatDateShort,
   formatDecimal,
   formatNumber,
@@ -79,32 +78,6 @@ export default async function DashboardPage() {
 
   return (
     <>
-      <PageHeader
-        eyebrow={c.eyebrow}
-        title={c.title}
-        description={interpolate(c.description, { date: formatDateLong(data.snapshotDate, locale) })}
-        actions={
-          <>
-            <Link href="/dashboard/manage?tab=products" className="btn btn-primary btn-sm">
-              <Icon name="plus" size={15} />
-              {t.manage.quick.addItem}
-            </Link>
-            <Link href="/dashboard/manage?tab=projects" className="btn btn-outline btn-sm">
-              <Icon name="plus" size={15} />
-              {t.manage.quick.addProject}
-            </Link>
-            <Link href="/dashboard/forecast" className="btn btn-outline btn-sm">
-              <Icon name="forecast" size={15} />
-              {c.viewForecast}
-            </Link>
-            <Link href="/dashboard/planner" className="btn btn-outline btn-sm">
-              <Icon name="planner" size={15} />
-              {c.testScenario}
-            </Link>
-          </>
-        }
-      />
-
       <DemoBanner isDemo={data.isDemo} />
 
       {totalPositions === 0 ? (
@@ -125,9 +98,9 @@ export default async function DashboardPage() {
             ))}
           </section>
 
-          {/* Chart + komposisi & driver */}
-          <section className="grid grid-2-1">
-            <article className="card">
+          {/* Proyeksi portofolio + komposisi status stok */}
+          <section className="dash-row-main">
+            <article className="card dash-chart-card">
               <div className="card-head">
                 <div>
                   <h2 className="card-title">{c.projectionTitle}</h2>
@@ -150,44 +123,152 @@ export default async function DashboardPage() {
               </div>
             </article>
 
-            <div className="stack">
-              <article className="card card-pad">
-                <div className="card-head" style={{ padding: 0 }}>
+            <article className="card card-pad dash-donut-card">
+              <div className="card-head" style={{ padding: 0 }}>
+                <div>
+                  <h2 className="card-title">{c.statusTitle}</h2>
+                  <p className="card-sub">
+                    {interpolate(c.statusSub, {
+                      positions: totalPositions,
+                      date: formatDateShort(data.snapshotDate, locale),
+                    })}
+                  </p>
+                </div>
+              </div>
+              <div className="mt-16">
+                <DonutChart
+                  segments={donutSegments}
+                  centerValue={formatNumber(totalPositions, locale)}
+                  centerLabel={c.donutCenter}
+                  title={c.statusTitle}
+                />
+              </div>
+              <div className="kv-list mt-20">
+                <div className="kv-row">
+                  <span>{c.totalValue}</span>
+                  <strong>{formatRupiahCompact(totalValue, locale)}</strong>
+                </div>
+                <div className="kv-row">
+                  <span>{c.riskyValue}</span>
+                  <strong style={{ color: 'var(--red-dark)' }}>{formatRupiahCompact(riskyValue, locale)}</strong>
+                </div>
+                <div className="kv-row">
+                  <span>{c.overstockValue}</span>
+                  <strong style={{ color: 'var(--amber)' }}>{formatRupiahCompact(overstockValue, locale)}</strong>
+                </div>
+              </div>
+            </article>
+          </section>
+
+          {/* Antrean rekomendasi + alert terbaru & faktor pendorong */}
+          <section className="dash-row-split">
+            <article className="card dash-queue-card">
+              <div className="card-head">
+                <div>
+                  <h2 className="card-title">{c.queueTitle}</h2>
+                  <p className="card-sub">{c.queueSub}</p>
+                </div>
+                <span className="badge badge--ink nowrap">
+                  {interpolate(c.queueBadge, { count: data.recommendations.length })}
+                </span>
+              </div>
+              {data.recommendations.length === 0 ? (
+                <EmptyState icon="check" title={c.queueEmptyTitle} description={c.queueEmptyDesc} />
+              ) : (
+                <div className="action-list mt-16">
+                  {data.recommendations.map((item, index) => {
+                    const orderValue = item.suggestedOrder * item.unitCost
+                    const hold = item.suggestedOrder <= 0
+                    return (
+                      <Link
+                        href={`/dashboard/inventory?q=${encodeURIComponent(item.sku)}`}
+                        className="action-item"
+                        key={item.id}
+                      >
+                        <span className="action-rank">{index + 1}</span>
+                        <div className="action-main">
+                          <strong>{item.name}</strong>
+                          <div className="action-meta">
+                            <span className="cell-sku">{item.sku}</span>
+                            <span>{item.locationName}</span>
+                            <StatusBadge status={item.status} />
+                          </div>
+                          <p>{item.rationale}</p>
+                        </div>
+                        <div className="action-side">
+                          <strong>
+                            {hold ? c.holdOrder : `${formatNumber(item.suggestedOrder, locale)} ${t.planner.caseSmall}`}
+                          </strong>
+                          <span>
+                            {hold
+                              ? c.evalRedistribution
+                              : `${formatRupiahCompact(orderValue, locale)}${
+                                  item.orderByDate
+                                    ? ` · ${interpolate(c.orderBy, { date: formatDateShort(item.orderByDate, locale) })}`
+                                    : ''
+                                }`}
+                          </span>
+                        </div>
+                      </Link>
+                    )
+                  })}
+                </div>
+              )}
+              <div className="table-footer">
+                <span>{c.queueFoot}</span>
+                <Link href="/dashboard/inventory" className="link-btn" style={{ fontSize: 12.5 }}>
+                  {c.openInventory}
+                </Link>
+              </div>
+            </article>
+
+            <div className="dash-side-stack">
+              <article className="card dash-alerts-card">
+                <div className="card-head">
                   <div>
-                    <h2 className="card-title">{c.statusTitle}</h2>
-                    <p className="card-sub">
-                      {interpolate(c.statusSub, {
-                        positions: totalPositions,
-                        date: formatDateShort(data.snapshotDate, locale),
-                      })}
-                    </p>
+                    <h2 className="card-title">{c.alertsTitle}</h2>
+                    <p className="card-sub">{c.alertsSub}</p>
                   </div>
+                  <span className="badge badge--danger nowrap">
+                    {interpolate(c.alertsBadge, { count: openAlerts.length })}
+                  </span>
                 </div>
-                <div className="mt-16">
-                  <DonutChart
-                    segments={donutSegments}
-                    centerValue={formatNumber(totalPositions, locale)}
-                    centerLabel={c.donutCenter}
-                    title={c.statusTitle}
-                  />
-                </div>
-                <div className="kv-list mt-20">
-                  <div className="kv-row">
-                    <span>{c.totalValue}</span>
-                    <strong>{formatRupiahCompact(totalValue, locale)}</strong>
+                {openAlerts.length === 0 ? (
+                  <EmptyState icon="check" title={c.alertsEmptyTitle} description={c.alertsEmptyDesc} />
+                ) : (
+                  <div className="dash-alert-list">
+                    {openAlerts.slice(0, 4).map((alert) => (
+                      <div key={alert.id} className="dash-alert-item">
+                        <span
+                          className={`dash-alert-icon${
+                            alert.severity === 'critical' || alert.severity === 'high'
+                              ? ' dash-alert-icon--urgent'
+                              : ''
+                          }`}
+                        >
+                          <Icon name="warning" size={15} />
+                        </span>
+                        <div className="dash-alert-main">
+                          <strong>{alert.title}</strong>
+                          <div className="action-meta">
+                            <span>{alert.location}</span>
+                            {alert.sku !== '—' ? <span className="cell-sku">{alert.sku}</span> : null}
+                          </div>
+                        </div>
+                        <SeverityBadge severity={alert.severity} />
+                      </div>
+                    ))}
                   </div>
-                  <div className="kv-row">
-                    <span>{c.riskyValue}</span>
-                    <strong style={{ color: 'var(--red-dark)' }}>{formatRupiahCompact(riskyValue, locale)}</strong>
-                  </div>
-                  <div className="kv-row">
-                    <span>{c.overstockValue}</span>
-                    <strong style={{ color: 'var(--amber)' }}>{formatRupiahCompact(overstockValue, locale)}</strong>
-                  </div>
+                )}
+                <div className="table-footer">
+                  <span>{c.alertsFoot}</span>
+                  <Link href="/dashboard/alerts" className="link-btn" style={{ fontSize: 12.5 }}>
+                    {c.openAlerts}
+                  </Link>
                 </div>
               </article>
 
-              <article className="card card-pad">
+              <article className="card card-pad dash-drivers-card">
                 <div className="card-head" style={{ padding: 0 }}>
                   <div>
                     <h2 className="card-title">{c.driversTitle}</h2>
@@ -217,68 +298,7 @@ export default async function DashboardPage() {
             </div>
           </section>
 
-          {/* Antrean rekomendasi */}
-          <section className="card">
-            <div className="card-head">
-              <div>
-                <h2 className="card-title">{c.queueTitle}</h2>
-                <p className="card-sub">{c.queueSub}</p>
-              </div>
-              <span className="badge badge--ink nowrap">
-                {interpolate(c.queueBadge, { count: data.recommendations.length })}
-              </span>
-            </div>
-            {data.recommendations.length === 0 ? (
-              <EmptyState icon="check" title={c.queueEmptyTitle} description={c.queueEmptyDesc} />
-            ) : (
-              <div className="action-list mt-16">
-                {data.recommendations.map((item, index) => {
-                  const orderValue = item.suggestedOrder * item.unitCost
-                  const hold = item.suggestedOrder <= 0
-                  return (
-                    <Link
-                      href={`/dashboard/inventory?q=${encodeURIComponent(item.sku)}`}
-                      className="action-item"
-                      key={item.id}
-                    >
-                      <span className="action-rank">{index + 1}</span>
-                      <div className="action-main">
-                        <strong>{item.name}</strong>
-                        <div className="action-meta">
-                          <span className="cell-sku">{item.sku}</span>
-                          <span>{item.locationName}</span>
-                          <StatusBadge status={item.status} />
-                        </div>
-                        <p>{item.rationale}</p>
-                      </div>
-                      <div className="action-side">
-                        <strong>
-                          {hold ? c.holdOrder : `${formatNumber(item.suggestedOrder, locale)} ${t.planner.caseSmall}`}
-                        </strong>
-                        <span>
-                          {hold
-                            ? c.evalRedistribution
-                            : `${formatRupiahCompact(orderValue, locale)}${
-                                item.orderByDate
-                                  ? ` · ${interpolate(c.orderBy, { date: formatDateShort(item.orderByDate, locale) })}`
-                                  : ''
-                              }`}
-                        </span>
-                      </div>
-                    </Link>
-                  )
-                })}
-              </div>
-            )}
-            <div className="table-footer">
-              <span>{c.queueFoot}</span>
-              <Link href="/dashboard/inventory" className="link-btn" style={{ fontSize: 12.5 }}>
-                {c.openInventory}
-              </Link>
-            </div>
-          </section>
-
-          {/* Akurasi model + alert terbaru */}
+          {/* Akurasi model + proyek & inisiatif */}
           <section className="grid grid-1-1">
             <article className="card">
               <div className="card-head">
@@ -326,94 +346,47 @@ export default async function DashboardPage() {
             <article className="card">
               <div className="card-head">
                 <div>
-                  <h2 className="card-title">{c.alertsTitle}</h2>
-                  <p className="card-sub">{c.alertsSub}</p>
+                  <h2 className="card-title">{mp.title}</h2>
+                  <p className="card-sub">{mp.sub}</p>
                 </div>
-                <span className="badge badge--danger nowrap">
-                  {interpolate(c.alertsBadge, { count: openAlerts.length })}
-                </span>
               </div>
-              {openAlerts.length === 0 ? (
-                <EmptyState icon="check" title={c.alertsEmptyTitle} description={c.alertsEmptyDesc} />
+              {manage.projects.length === 0 ? (
+                <EmptyState icon="layers" title={mp.empty} description={mp.sub}>
+                  <Link href="/dashboard/manage?tab=projects" className="btn btn-primary btn-sm mt-8">
+                    <Icon name="plus" size={15} />
+                    {mp.addTitle}
+                  </Link>
+                </EmptyState>
               ) : (
-                <div className="card-body" style={{ paddingLeft: 0, paddingRight: 0 }}>
-                  {openAlerts.slice(0, 4).map((alert, index) => (
-                    <div
-                      key={alert.id}
-                      className="action-item"
-                      style={{ gridTemplateColumns: 'minmax(0, 1fr) auto', ...(index === 0 ? { borderTop: 0 } : {}) }}
-                    >
-                      <div className="action-main">
-                        <strong>{alert.title}</strong>
-                        <div className="action-meta">
-                          <span>{alert.location}</span>
-                          {alert.sku !== '—' ? <span className="cell-sku">{alert.sku}</span> : null}
+                <div className="manage-list dash-project-list">
+                  {manage.projects.slice(0, 6).map((project) => {
+                    const timeline =
+                      project.startDate || project.targetDate
+                        ? interpolate(mp.dateRange, {
+                            start: project.startDate ? formatDateShort(project.startDate, locale) : '—',
+                            end: project.targetDate ? formatDateShort(project.targetDate, locale) : '—',
+                          })
+                        : mp.noDate
+                    return (
+                      <article key={project.id} className="manage-list-item">
+                        <div className="manage-list-main">
+                          <div className="row wrap">
+                            <span className={`badge ${PROJECT_TONE[project.status]}`}>{mp.status[project.status]}</span>
+                            <span className="mono">{project.code}</span>
+                          </div>
+                          <strong>{project.name}</strong>
+                          {project.description ? <p>{project.description}</p> : null}
+                          <span className="manage-list-meta">
+                            {mp.colOwner}: {project.owner || mp.noOwner} · {mp.colTimeline}: {timeline}
+                            {project.budget !== null ? ` · ${mp.colBudget}: ${formatRupiahCompact(project.budget, locale)}` : ''}
+                          </span>
                         </div>
-                      </div>
-                      <div className="action-side">
-                        <SeverityBadge severity={alert.severity} />
-                      </div>
-                    </div>
-                  ))}
+                      </article>
+                    )
+                  })}
                 </div>
               )}
-              <div className="table-footer">
-                <span>{c.alertsFoot}</span>
-                <Link href="/dashboard/alerts" className="link-btn" style={{ fontSize: 12.5 }}>
-                  {c.openAlerts}
-                </Link>
-              </div>
             </article>
-          </section>
-
-          {/* Proyek & inisiatif */}
-          <section className="card">
-            <div className="card-head">
-              <div>
-                <h2 className="card-title">{mp.title}</h2>
-                <p className="card-sub">{mp.sub}</p>
-              </div>
-              <Link href="/dashboard/manage?tab=projects" className="btn btn-outline btn-sm nowrap">
-                <Icon name="plus" size={15} />
-                {t.manage.quick.addProject}
-              </Link>
-            </div>
-            {manage.projects.length === 0 ? (
-              <EmptyState icon="layers" title={mp.empty} description={mp.sub}>
-                <Link href="/dashboard/manage?tab=projects" className="btn btn-primary btn-sm mt-8">
-                  <Icon name="plus" size={15} />
-                  {mp.addTitle}
-                </Link>
-              </EmptyState>
-            ) : (
-              <div className="manage-list" style={{ padding: '18px 22px 22px' }}>
-                {manage.projects.slice(0, 6).map((project) => {
-                  const timeline =
-                    project.startDate || project.targetDate
-                      ? interpolate(mp.dateRange, {
-                          start: project.startDate ? formatDateShort(project.startDate, locale) : '—',
-                          end: project.targetDate ? formatDateShort(project.targetDate, locale) : '—',
-                        })
-                      : mp.noDate
-                  return (
-                    <article key={project.id} className="manage-list-item">
-                      <div className="manage-list-main">
-                        <div className="row wrap">
-                          <span className={`badge ${PROJECT_TONE[project.status]}`}>{mp.status[project.status]}</span>
-                          <span className="mono">{project.code}</span>
-                        </div>
-                        <strong>{project.name}</strong>
-                        {project.description ? <p>{project.description}</p> : null}
-                        <span className="manage-list-meta">
-                          {mp.colOwner}: {project.owner || mp.noOwner} · {mp.colTimeline}: {timeline}
-                          {project.budget !== null ? ` · ${mp.colBudget}: ${formatRupiahCompact(project.budget, locale)}` : ''}
-                        </span>
-                      </div>
-                    </article>
-                  )
-                })}
-              </div>
-            )}
           </section>
         </div>
       )}

@@ -1,7 +1,5 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
-import { Icon } from '@/components/icons'
-import { DemoBanner, EmptyState, PageHeader } from '@/components/ui'
+import { DemoBanner, EmptyState } from '@/components/ui'
 import { requireViewer } from '@/lib/auth'
 import { getDashboardData } from '@/lib/data/dashboard'
 import { getDictionary } from '@/lib/i18n/dictionaries'
@@ -26,24 +24,6 @@ export default async function AlertsPage() {
 
   return (
     <>
-      <PageHeader
-        eyebrow={a.eyebrow}
-        title={a.title}
-        description={a.description}
-        actions={
-          <>
-            <Link href="/dashboard/manage?tab=products" className="btn btn-outline btn-sm">
-              <Icon name="plus" size={15} />
-              {t.manage.quick.addItem}
-            </Link>
-            <Link href="/dashboard/planner" className="btn btn-primary btn-sm">
-              <Icon name="planner" size={15} />
-              {a.testScenario}
-            </Link>
-          </>
-        }
-      />
-
       <DemoBanner isDemo={data.isDemo} />
 
       {data.alerts.length === 0 ? (

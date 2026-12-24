@@ -1,10 +1,8 @@
 import type { Metadata } from 'next'
-import { PageHeader, DemoBanner, EmptyState } from '@/components/ui'
+import { DemoBanner, EmptyState } from '@/components/ui'
 import { requireViewer } from '@/lib/auth'
 import { getDashboardData } from '@/lib/data/dashboard'
-import { formatDateLong } from '@/lib/format'
 import { getDictionary } from '@/lib/i18n/dictionaries'
-import { interpolate } from '@/lib/i18n/format'
 import { getLocale } from '@/lib/i18n/server'
 import { ForecastExplorer } from './forecast-explorer'
 
@@ -26,12 +24,6 @@ export default async function ForecastPage() {
 
   return (
     <>
-      <PageHeader
-        eyebrow={f.eyebrow}
-        title={f.title}
-        description={interpolate(f.description, { date: formatDateLong(data.snapshotDate, locale) })}
-      />
-
       <DemoBanner isDemo={data.isDemo} />
 
       {data.skuForecasts.length === 0 ? (

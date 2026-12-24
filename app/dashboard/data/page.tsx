@@ -1,8 +1,7 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
 import { Fragment } from 'react'
 import { Icon } from '@/components/icons'
-import { DemoBanner, Notice, PageHeader } from '@/components/ui'
+import { DemoBanner, Notice } from '@/components/ui'
 import { requireViewer } from '@/lib/auth'
 import { getDashboardData } from '@/lib/data/dashboard'
 import { isDatabaseConfigured } from '@/lib/env'
@@ -57,18 +56,6 @@ export default async function DataPage() {
 
   return (
     <>
-      <PageHeader
-        eyebrow={d.eyebrow}
-        title={d.title}
-        description={d.description}
-        actions={
-          <Link href="/dashboard" className="btn btn-outline btn-sm">
-            <Icon name="dashboard" size={15} />
-            {d.back}
-          </Link>
-        }
-      />
-
       <DemoBanner isDemo={data.isDemo} />
 
       <div className="stack">

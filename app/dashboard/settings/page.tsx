@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { Fragment } from 'react'
 import { logoutAction } from '@/app/login/actions'
 import { Icon } from '@/components/icons'
-import { DemoBanner, PageHeader } from '@/components/ui'
+import { DemoBanner } from '@/components/ui'
 import { requireViewer } from '@/lib/auth'
 import { getDashboardData } from '@/lib/data/dashboard'
 import { isDatabaseConfigured } from '@/lib/env'
@@ -43,8 +43,6 @@ export default async function SettingsPage() {
 
   return (
     <>
-      <PageHeader eyebrow={s.eyebrow} title={s.title} description={s.description} />
-
       <DemoBanner isDemo={data.isDemo} />
 
       <div className="stack">

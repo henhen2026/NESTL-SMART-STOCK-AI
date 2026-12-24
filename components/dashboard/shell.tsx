@@ -8,6 +8,7 @@ import { Brand } from '@/components/brand'
 import { Icon, type IconName } from '@/components/icons'
 import { LanguageSwitcher } from '@/components/language-switcher'
 import { formatDateLong } from '@/lib/format'
+import { interpolate } from '@/lib/i18n/format'
 import { useI18n } from '@/lib/i18n/provider'
 import type { Viewer } from '@/lib/types'
 
@@ -59,6 +60,19 @@ export function DashboardShell({
     return match ? match[1] : t.shell.pageLabels.dashboard
   }
 
+  const currentPageDescription = (): string => {
+    const date = formatDateLong(snapshotDate, locale)
+    if (pathname === '/dashboard') return interpolate(t.controlTower.description, { date })
+    if (pathname.startsWith('/dashboard/forecast')) return interpolate(t.forecast.description, { date })
+    if (pathname.startsWith('/dashboard/inventory')) return interpolate(t.inventory.description, { date })
+    if (pathname.startsWith('/dashboard/planner')) return t.planner.description
+    if (pathname.startsWith('/dashboard/alerts')) return t.alerts.description
+    if (pathname.startsWith('/dashboard/manage')) return t.manage.description
+    if (pathname.startsWith('/dashboard/data')) return t.dataPage.description
+    if (pathname.startsWith('/dashboard/settings')) return t.settings.description
+    return ''
+  }
+
   const primaryNav: NavItem[] = [
     { href: '/dashboard', label: t.shell.nav.controlTower, icon: 'dashboard' },
     { href: '/dashboard/forecast', label: t.shell.nav.forecast, icon: 'forecast' },
@@ -73,13 +87,14 @@ export function DashboardShell({
   ]
 
   const label = currentPageLabel()
+  const subtitle = currentPageDescription()
 
   return (
     <div className="shell">
       <aside className={`sidebar${open ? ' open' : ''}`} aria-label={t.shell.navAria}>
         <div className="sidebar-inner">
           <div className="sidebar-brand">
-            <Brand href="/" light />
+            <Brand href="/" />
           </div>
 
           <nav className="side-nav" aria-label={t.shell.menuAria}>
@@ -116,16 +131,6 @@ export function DashboardShell({
               )
             })}
           </nav>
-
-          <div className="side-foot">
-            <div className="side-insight">
-              <strong>
-                <Icon name="sparkles" size={14} />
-                {t.shell.quickTitle}
-              </strong>
-              {t.shell.quickBody}
-            </div>
-          </div>
         </div>
       </aside>
 
@@ -149,35 +154,20 @@ export function DashboardShell({
             >
               <Icon name={open ? 'close' : 'menu'} size={19} />
             </button>
-            <div style={{ minWidth: 0 }}>
+            <div className="topbar-heading">
               <div className="topbar-title">{label}</div>
-              <div className="topbar-crumb">
-                {t.shell.workspace} / {label}
-              </div>
+              {subtitle ? <div className="topbar-sub">{subtitle}</div> : null}
             </div>
           </div>
 
           <div className="topbar-actions">
-            <Link
-              href="/dashboard/manage"
-              className="btn btn-primary btn-sm topbar-add"
-              aria-label={t.manage.quick.addAria}
-              title={t.manage.quick.addAria}
-            >
-              <Icon name="plus" size={15} />
-              <span className="topbar-add-label">{t.manage.quick.add}</span>
-            </Link>
             <LanguageSwitcher />
             <span
-              className={`badge ${isDemo ? 'badge--lime' : 'badge--ok'}`}
+              className={`badge topbar-mode ${isDemo ? 'badge--lime' : 'badge--ok'}`}
               title={isDemo ? t.shell.demoTitle : t.shell.liveTitle}
             >
               <span className="dot" />
               {isDemo ? t.shell.demoBadge : t.shell.liveBadge}
-            </span>
-            <span className="badge badge--neutral nowrap topbar-snapshot" title={t.shell.snapshotTitle}>
-              <Icon name="calendar" size={13} />
-              {formatDateLong(snapshotDate, locale)}
             </span>
             <div className="user-chip" title={`${viewer.name} · ${viewer.email}`}>
               <span className="avatar">{viewer.initials}</span>
