@@ -49,6 +49,7 @@ export function DashboardShell({
     ['/dashboard/inventory', t.shell.pageLabels.inventory],
     ['/dashboard/planner', t.shell.pageLabels.planner],
     ['/dashboard/alerts', t.shell.pageLabels.alerts],
+    ['/dashboard/manage', t.shell.pageLabels.manage],
     ['/dashboard/data', t.shell.pageLabels.data],
     ['/dashboard/settings', t.shell.pageLabels.settings],
   ]
@@ -66,6 +67,7 @@ export function DashboardShell({
     { href: '/dashboard/alerts', label: t.shell.nav.alerts, icon: 'alerts', count: alertCount },
   ]
   const secondaryNav: NavItem[] = [
+    { href: '/dashboard/manage', label: t.shell.nav.manage, icon: 'layers' },
     { href: '/dashboard/data', label: t.shell.nav.data, icon: 'data' },
     { href: '/dashboard/settings', label: t.shell.nav.settings, icon: 'settings' },
   ]

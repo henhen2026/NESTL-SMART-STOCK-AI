@@ -159,6 +159,14 @@ export async function requireViewer(): Promise<Viewer> {
   return viewer
 }
 
+export function canManageMaster(role: Role): boolean {
+  return role === 'manager' || role === 'admin'
+}
+
+export function canManageOperations(role: Role): boolean {
+  return role === 'manager' || role === 'admin' || role === 'planner'
+}
+
 export function roleLabel(role: Role): string {
   return ROLE_LABEL[role] ?? role
 }
