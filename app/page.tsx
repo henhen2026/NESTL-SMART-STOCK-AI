@@ -353,7 +353,6 @@ export default async function LandingPage() {
             <Link href="/about">{l.footer.about}</Link>
           </div>
         </div>
-        <p>{l.footer.text}</p>
       </footer>
     </div>
   )

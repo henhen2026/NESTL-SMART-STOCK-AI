@@ -43,17 +43,20 @@ Aplikasi ini menunjukkan bagaimana satu *loop* AI yang tertutup — **sinyal →
 | **Alert Center** | `/dashboard/alerts` | Peringatan risiko stockout, overstock, kedaluwarsa, bias forecast, dan kualitas data — dengan filter keparahan/jenis serta tindakan yang disarankan. |
 | **Data & Integrasi** | `/dashboard/data` | Status mode & koneksi Neon, checklist langkah menghubungkan database live, status sumber data, dan catatan batas/etika data. |
 | **Pengaturan** | `/dashboard/settings` | Profil pengguna, ringkasan keamanan sesi, dan tombol keluar. |
+| **Admin Console** | `/admin` | **Khusus peran `admin` (live)**. Ringkasan pengguna & sesi aktif, katalog data, alert terbuka, aktivitas terbaru, status sistem, dan sumber data. |
+| **Manajemen Pengguna** | `/admin/users` | Tambah pengguna, ubah nama/peran, aktif/nonaktifkan akun, reset password, dan hapus pengguna (perlindungan: tidak bisa menonaktifkan/menurunkan akun sendiri atau menghapus administrator aktif terakhir). |
+| **Audit Log** | `/admin/audit` | Riwayat perubahan data & pengguna (aktor, aksi, entitas, metadata) dengan filter per entitas. |
 
 Halaman publik:
 
 - **Landing page** (`/`) — ringkasan masalah, solusi AI, modul, arsitektur teknis, roadmap, dan CTA ke dashboard.
-- **Login** (`/login`) — login email + password (mode live) atau **Masuk dengan Mode Demo** (tanpa kredensial).
+- **Login** (`/login`) — login email + password (mode live) atau **Masuk dengan Mode Demo** (tanpa kredensial). Setelah login, peran `admin` diarahkan ke `/admin`, peran lain ke `/dashboard`; mode demo selalu ke `/dashboard`.
 - **Health check** (`/api/health`) — status aplikasi dan mode aktif tanpa membocorkan nilai env.
 
 Fitur non-fungsional:
 
 - UI **dwibahasa Indonesia / English** — tombol pengalih bahasa (ID/EN) tersedia di landing page, halaman login, dan topbar dashboard. Pilihan disimpan di cookie `ssai_lang` (default `id`); format angka, tanggal, dan mata uang mengikuti locale (`id-ID` / `en-US`).
-- Logo Nestlé dipakai sebagai logo aplikasi dan favicon (`app/icon.png`), dengan disclaimer studi kasus independen yang tetap ditampilkan.
+- Logo Nestlé dipakai sebagai logo aplikasi dan favicon (`app/icon.png`). Teks disclaimer di footer landing page dan halaman Tentang Kami sudah dihapus; disclaimer studi kasus independen tetap tercantum di halaman login, halaman Data & Integrasi, dan README ini.
 - Desain responsif (desktop, tablet, ponsel) dengan *design system* CSS kustom — tanpa Tailwind dan tanpa library chart (grafik SVG buatan sendiri, aman dirender di Server Component).
 - `proxy.ts` (pengganti `middleware.ts` di Next.js 16) melakukan *optimistic redirect* berdasarkan cookie sesi; verifikasi sesungguhnya ada di Data Access Layer.
 - Header keamanan (nosniff, frame deny, referrer policy, HSTS, permissions policy) diatur di `next.config.ts`.
@@ -101,6 +104,9 @@ Atau login **mode live** memakai akun contoh dari seed:
 | --- | --- | --- |
 | `planner@smartstock.local` | `SmartStock#2026` | planner |
 | `manager@smartstock.local` | `SmartStock#2026` | manager |
+
+> Akun administrator untuk **Admin Console** dibuat terpisah lewat CLI (password tidak ditulis di repositori publik):
+> `npm run user:create -- admin@smartstock.local "PasswordAdminKuat" "Administrator" admin`.
 
 > Ganti password akun contoh sebelum dipakai di lingkungan nyata: `npm run user:create -- email@domain.com "PasswordKuat" "Nama" manager`.
 
@@ -203,6 +209,11 @@ nestle-smart-stock-ai/
 │  ├─ page.tsx                      # Landing page
 │  ├─ api/health/route.ts           # Health check
 │  ├─ login/                        # Halaman login, form klien, server actions
+│  ├─ admin/                        # Admin Console (khusus admin live)
+│  │  ├─ layout.tsx                 # Guard requireAdmin + shell admin
+│  │  ├─ page.tsx                   # Ringkasan admin
+│  │  ├─ users/                     # Manajemen pengguna + server actions
+│  │  └─ audit/                     # Audit Log dengan filter entitas
 │  └─ dashboard/
 │     ├─ layout.tsx                 # Guard sesi + shell (sidebar/topbar)
 │     ├─ page.tsx                   # Control Tower
@@ -214,7 +225,8 @@ nestle-smart-stock-ai/
 │     └─ settings/                  # Pengaturan
 ├─ components/
 │  ├─ brand.tsx, language-switcher.tsx, icons.tsx, ui.tsx, charts.tsx
-│  └─ dashboard/shell.tsx
+│  ├─ dashboard/shell.tsx
+│  └─ admin/shell.tsx
 ├─ db/
 │  ├─ migrations/0001_init.sql      # Skema Neon: tabel, view, trigger, RLS
 │  └─ seed.sql                      # Data contoh + pengguna awal
@@ -222,6 +234,7 @@ nestle-smart-stock-ai/
 │  ├─ env.ts, db.ts, auth.ts, password.ts
 │  ├─ constants.ts, format.ts, types.ts, simulation.ts, demo-data.ts
 │  ├─ data/dashboard.ts             # Data Access Layer (demo / Neon)
+│  ├─ data/master.ts, data/admin.ts # Query master data & Admin Console
 │  └─ i18n/                         # config, server, dictionaries (id/en), actions, provider
 ├─ scripts/
 │  ├─ db.mjs                        # Migrasi & seed (node scripts/db.mjs migrate|seed)
@@ -241,7 +254,7 @@ nestle-smart-stock-ai/
 | Rute | Akses | Keterangan |
 | --- | --- | --- |
 | `/` | Publik | Landing page. |
-| `/login` | Publik (redirect ke `/dashboard` bila sudah masuk) | Login email (live) atau Mode Demo. Parameter `?next=/dashboard/...` diizinkan hanya untuk tujuan internal `/dashboard`. |
+| `/login` | Publik (redirect sesuai peran bila sudah masuk) | Login email (live) atau Mode Demo. Parameter `?next=/dashboard/...` atau `?next=/admin...` diizinkan hanya untuk tujuan internal. Admin diarahkan ke `/admin`, peran lain ke `/dashboard`. |
 | `/dashboard` | Wajib sesi | Control Tower. Tanpa sesi → redirect ke `/login?next=/dashboard`. |
 | `/dashboard/forecast` | Wajib sesi | Forecast Explorer. |
 | `/dashboard/inventory` | Wajib sesi | Posisi Inventori (`?q=` untuk pencarian awal). |
@@ -249,9 +262,12 @@ nestle-smart-stock-ai/
 | `/dashboard/alerts` | Wajib sesi | Alert Center. |
 | `/dashboard/data` | Wajib sesi | Data & Integrasi. |
 | `/dashboard/settings` | Wajib sesi | Pengaturan profil. |
+| `/admin` | Wajib sesi, peran `admin`, live | Admin Console — ringkasan pengguna, sesi, katalog, audit, dan status sistem. Non-admin diarahkan ke `/dashboard`. |
+| `/admin/users` | Wajib sesi, peran `admin`, live | Manajemen pengguna live (buat/ubah/hapus/reset password). |
+| `/admin/audit` | Wajib sesi, peran `admin`, live | Audit Log (`?entity=user|product|location|inventory|alert|scenario|project`). |
 | `/api/health` | Publik | `{ status, app, mode, database, time }` — tanpa rahasia. |
 
-Penjaga rute ada di `proxy.ts` (redirect optimistis berdasarkan cookie). Verifikasi sesungguhnya dilakukan ulang di server oleh `requireViewer()` (`lib/auth.ts`) pada layout dan setiap halaman dashboard.
+Penjaga rute ada di `proxy.ts` (redirect optimistis berdasarkan cookie). Verifikasi sesungguhnya dilakukan ulang di server oleh `requireViewer()` (`lib/auth.ts`) pada layout dan setiap halaman dashboard, serta `requireAdmin()` pada layout dan setiap halaman `/admin`. Mode demo hanya-baca dan selalu diarahkan ke dashboard user.
 
 ---
 
@@ -262,11 +278,12 @@ Penjaga rute ada di `proxy.ts` (redirect optimistis berdasarkan cookie). Verifik
 - **Password di-hash dengan scrypt** (garam acak 16 byte, `N=16384`, `r=8`, `p=1`) dan dibandingkan constant-time. Hash tidak pernah dikirim ke klien.
 - **Cookie sesi** (`ssai_session`) bersifat `HttpOnly`, `SameSite=Lax`, `Secure` di produksi, berlaku 8 jam; hanya hash SHA-256 token yang disimpan di `user_sessions`.
 - **Cookie sesi demo** (`ssai_demo`) juga `HttpOnly`, `SameSite=Lax`, `Secure` di produksi, berlaku 8 jam, dan diatur hanya oleh server action.
-- **Open redirect dicegah** dengan memvalidasi parameter `next` agar selalu diawali `/dashboard` dan tidak mengandung `//` atau `\`.
+- **Open redirect dicegah** dengan memvalidasi parameter `next` agar selalu diawali `/dashboard` atau `/admin`, tanpa `//` atau `\`.
 - **Pesan error login tidak membocorkan detail** (email tidak ditemukan vs password salah → pesan generik; verifikasi tiruan tetap dijalankan agar waktu respons serupa).
+- **Admin Console** hanya dapat diakses akun live dengan peran `admin`; seluruh server action manajemen pengguna memeriksa ulang `getViewer()` + peran + mode live di server. Reset password pengguna lain otomatis menghapus sesi aktif pengguna tersebut.
 - **Header keamanan** diatur global di `next.config.ts`; `poweredByHeader: false`.
 - **Health check** hanya mengembalikan status konfigurasi, bukan nilai env.
-- **Audit log** (`audit_logs`) tersedia di skema untuk pencatatan tindakan di masa depan.
+- **Audit log** (`audit_logs`) mencatat perubahan dari Manajemen Data (produk, proyek, lokasi, stok, alert, skenario) dan Admin Console (buat/ubah/hapus pengguna), lalu ditampilkan di `/admin/audit`.
 
 ---
 

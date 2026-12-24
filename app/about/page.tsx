@@ -165,7 +165,6 @@ export default async function AboutPage() {
       <footer className="site-footer">
         <div>
           <Brand href="/" compact />
-          <p style={{ marginTop: 14 }}>{l.footer.text}</p>
         </div>
         <div className="footer-links">
           <Link href="/">{a.backHome}</Link>

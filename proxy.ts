@@ -13,9 +13,10 @@ export function proxy(request: NextRequest) {
   const hasSession = isDatabaseConfigured() && Boolean(request.cookies.get(SESSION_COOKIE)?.value)
   const isAuthed = hasSession || isDemo
   const { pathname, search } = request.nextUrl
-  const isDashboard = pathname === '/dashboard' || pathname.startsWith('/dashboard/')
+  const isSection = pathname === '/dashboard' || pathname.startsWith('/dashboard/')
+  const isAdmin = pathname === '/admin' || pathname.startsWith('/admin/')
 
-  if (isDashboard && !isAuthed) {
+  if ((isSection || isAdmin) && !isAuthed) {
     const url = request.nextUrl.clone()
     url.pathname = '/login'
     url.search = ''
@@ -23,13 +24,7 @@ export function proxy(request: NextRequest) {
     return NextResponse.redirect(url)
   }
 
-  if (pathname === '/login' && isAuthed) {
-    const url = request.nextUrl.clone()
-    url.pathname = '/dashboard'
-    url.search = ''
-    return NextResponse.redirect(url)
-  }
-
+  // /login ditangani halaman login (redirect sesuai peran: admin → /admin, lainnya → /dashboard).
   return NextResponse.next()
 }
 

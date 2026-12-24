@@ -159,6 +159,14 @@ export async function requireViewer(): Promise<Viewer> {
   return viewer
 }
 
+/** Wajib login sebagai administrator untuk mengakses Admin Console. */
+export async function requireAdmin(): Promise<Viewer> {
+  const viewer = await getViewer()
+  if (!viewer) redirect('/login?next=/admin')
+  if (viewer.role !== 'admin') redirect('/dashboard')
+  return viewer
+}
+
 export function canManageMaster(role: Role): boolean {
   return role === 'manager' || role === 'admin'
 }

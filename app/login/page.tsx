@@ -21,12 +21,20 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 }
 
+/** Hanya izinkan tujuan internal (/dashboard atau /admin); string kosong bila tidak valid. */
 function safeNext(value: string | string[] | undefined): string {
   const raw = Array.isArray(value) ? value[0] : value
-  if (!raw) return '/dashboard'
+  if (!raw) return ''
   const next = raw.trim()
-  if (!next.startsWith('/dashboard') || next.startsWith('//') || next.includes('\\')) return '/dashboard'
-  return next
+  if (next.startsWith('//') || next.includes('\\')) return ''
+  if (next.startsWith('/dashboard') || next.startsWith('/admin')) return next
+  return ''
+}
+
+/** Tujuan default setelah login: admin ke Admin Console, peran lain ke dashboard user. */
+function destinationFor(role: string, requested: string): string {
+  if (requested) return requested
+  return role === 'admin' ? '/admin' : '/dashboard'
 }
 
 export default async function LoginPage({
@@ -37,7 +45,7 @@ export default async function LoginPage({
   const params = await searchParams
   const next = safeNext(params.next)
   const viewer = await getViewer()
-  if (viewer) redirect(next)
+  if (viewer) redirect(destinationFor(viewer.role, next))
 
   const locale = await getLocale()
   const t = getDictionary(locale)

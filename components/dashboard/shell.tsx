@@ -84,6 +84,9 @@ export function DashboardShell({
     { href: '/dashboard/manage', label: t.shell.nav.manage, icon: 'layers' },
     { href: '/dashboard/data', label: t.shell.nav.data, icon: 'data' },
     { href: '/dashboard/settings', label: t.shell.nav.settings, icon: 'settings' },
+    ...(viewer.role === 'admin'
+      ? [{ href: '/admin', label: t.shell.nav.admin, icon: 'shield' as IconName }]
+      : []),
   ]
 
   const label = currentPageLabel()

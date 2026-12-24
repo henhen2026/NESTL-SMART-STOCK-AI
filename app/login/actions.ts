@@ -12,12 +12,13 @@ export type LoginState = { error?: string } | undefined
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-/** Hanya izinkan tujuan internal di dalam /dashboard (cegah open redirect). */
+/** Hanya izinkan tujuan internal (/dashboard atau /admin); string kosong bila tidak valid. */
 function safeNext(value: FormDataEntryValue | null): string {
-  if (typeof value !== 'string') return '/dashboard'
+  if (typeof value !== 'string') return ''
   const next = value.trim()
-  if (!next.startsWith('/dashboard') || next.startsWith('//') || next.includes('\\')) return '/dashboard'
-  return next
+  if (next.startsWith('//') || next.includes('\\')) return ''
+  if (next.startsWith('/dashboard') || next.startsWith('/admin')) return next
+  return ''
 }
 
 /** Login email + password terhadap tabel app_users di Neon (hanya tersedia bila DATABASE_URL terisi). */
@@ -40,22 +41,26 @@ export async function loginAction(_prevState: LoginState, formData: FormData): P
     return { error: errors.shortPassword }
   }
 
+  let destination = '/dashboard'
   try {
     const viewer = await authenticateUser(email, password)
     if (!viewer) {
       return { error: errors.invalidCredentials }
     }
     await createSession(viewer.id)
+    destination = next || (viewer.role === 'admin' ? '/admin' : '/dashboard')
   } catch {
     return { error: errors.connection }
   }
 
-  redirect(next)
+  redirect(destination)
 }
 
 /** Masuk sebagai tamu demo: cookie HttpOnly 8 jam, selalu memakai data sintetis. */
 export async function enterDemoAction(formData: FormData): Promise<void> {
-  const next = safeNext(formData.get('next'))
+  // Mode demo selalu untuk dashboard user (tamu demo bukan admin).
+  const requested = safeNext(formData.get('next'))
+  const next = requested.startsWith('/dashboard') ? requested : '/dashboard'
   const cookieStore = await cookies()
   cookieStore.set(DEMO_COOKIE, '1', {
     httpOnly: true,

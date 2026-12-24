@@ -65,6 +65,19 @@ export function formatDateLong(iso: string | null | undefined, locale: Locale = 
   }).format(date)
 }
 
+/** Tanggal + jam lokal untuk tabel audit dan aktivitas. Menerima ISO timestamp. */
+export function formatDateTime(iso: string | null | undefined, locale: Locale = 'id'): string {
+  const date = toDate(iso)
+  if (!date) return '—'
+  return new Intl.DateTimeFormat(intlLocale(locale), {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(date)
+}
+
 export function formatWeekLabel(iso: string, locale: Locale = 'id'): string {
   const date = new Date(`${iso}T00:00:00Z`)
   if (Number.isNaN(date.getTime())) return iso
