@@ -50,11 +50,53 @@ export type MasterScenario = {
   createdAt: string
 }
 
+export type ProjectStatus = 'planning' | 'active' | 'on_hold' | 'completed'
+
+export type MasterProject = {
+  id: string
+  code: string
+  name: string
+  description: string
+  owner: string
+  status: ProjectStatus
+  startDate: string | null
+  targetDate: string | null
+  budget: number | null
+  productId: string | null
+  productName: string
+  locationId: string | null
+  locationName: string
+  createdBy: string
+  createdAt: string
+}
+
 export type ManageData = {
   isLive: boolean
   products: MasterProduct[]
   locations: MasterLocation[]
   scenarios: MasterScenario[]
+  projects: MasterProject[]
+}
+
+const PROJECT_STATUSES: ProjectStatus[] = ['planning', 'active', 'on_hold', 'completed']
+
+function toProjectStatus(value: unknown): ProjectStatus {
+  return typeof value === 'string' && (PROJECT_STATUSES as string[]).includes(value)
+    ? (value as ProjectStatus)
+    : 'planning'
+}
+
+function toDateOnly(value: unknown): string | null {
+  if (value === null || value === undefined || value === '') return null
+  if (value instanceof Date) return value.toISOString().slice(0, 10)
+  const text = String(value)
+  return /^\d{4}-\d{2}-\d{2}/.test(text) ? text.slice(0, 10) : null
+}
+
+function toNullableNumber(value: unknown): number | null {
+  if (value === null || value === undefined || value === '') return null
+  const num = typeof value === 'number' ? value : Number(value)
+  return Number.isFinite(num) ? num : null
 }
 
 function toNumber(value: unknown, fallback = 0): number {
@@ -71,11 +113,11 @@ function toRecord(value: unknown): Record<string, unknown> {
  * Hanya membaca Neon pada mode live; mode demo mengembalikan daftar kosong.
  */
 export const getManageData = cache(async (viewer: Viewer): Promise<ManageData> => {
-  const empty: ManageData = { isLive: false, products: [], locations: [], scenarios: [] }
+  const empty: ManageData = { isLive: false, products: [], locations: [], scenarios: [], projects: [] }
   if (viewer.mode === 'demo' || !isDatabaseConfigured()) return empty
 
   const sql = getSql()
-  const [productRows, locationRows, scenarioRows] = await Promise.all([
+  const [productRows, locationRows, scenarioRows, projectRows] = await Promise.all([
     sql`select id, sku, name, brand, category, unit, case_size, shelf_life_days, unit_cost, is_active
         from public.products order by is_active desc, sku asc`,
     sql`select id, code, name, type, city, region, lead_time_days, is_active
@@ -88,6 +130,16 @@ export const getManageData = cache(async (viewer: Viewer): Promise<ManageData> =
         left join public.locations l on l.id = s.location_id
         left join public.app_users u on u.id = s.created_by
         order by s.created_at desc limit 100`,
+    sql`select pr.id, pr.code, pr.name, pr.description, pr.owner, pr.status, pr.start_date, pr.target_date,
+               pr.budget, pr.product_id, pr.location_id, pr.created_at,
+               p.name as product_name, p.sku as product_sku,
+               l.name as location_name, l.code as location_code,
+               u.full_name as created_by_name
+        from public.projects pr
+        left join public.products p on p.id = pr.product_id
+        left join public.locations l on l.id = pr.location_id
+        left join public.app_users u on u.id = pr.created_by
+        order by pr.created_at desc limit 100`,
   ])
 
   const products: MasterProduct[] = (productRows as Array<Record<string, unknown>>).map((row) => ({
@@ -143,5 +195,27 @@ export const getManageData = cache(async (viewer: Viewer): Promise<ManageData> =
     }
   })
 
-  return { isLive: true, products, locations, scenarios }
+  const projects: MasterProject[] = (projectRows as Array<Record<string, unknown>>).map((row) => ({
+    id: String(row.id),
+    code: String(row.code ?? ''),
+    name: String(row.name ?? ''),
+    description: String(row.description ?? ''),
+    owner: String(row.owner ?? ''),
+    status: toProjectStatus(row.status),
+    startDate: toDateOnly(row.start_date),
+    targetDate: toDateOnly(row.target_date),
+    budget: toNullableNumber(row.budget),
+    productId: row.product_id ? String(row.product_id) : null,
+    productName: row.product_name
+      ? `${String(row.product_name)}${row.product_sku ? ` (${String(row.product_sku)})` : ''}`
+      : '—',
+    locationId: row.location_id ? String(row.location_id) : null,
+    locationName: row.location_name
+      ? `${String(row.location_name)}${row.location_code ? ` (${String(row.location_code)})` : ''}`
+      : '—',
+    createdBy: String(row.created_by_name ?? ''),
+    createdAt: row.created_at ? new Date(String(row.created_at)).toISOString() : new Date().toISOString(),
+  }))
+
+  return { isLive: true, products, locations, scenarios, projects }
 })

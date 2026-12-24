@@ -158,6 +158,15 @@ export function DashboardShell({
           </div>
 
           <div className="topbar-actions">
+            <Link
+              href="/dashboard/manage"
+              className="btn btn-primary btn-sm topbar-add"
+              aria-label={t.manage.quick.addAria}
+              title={t.manage.quick.addAria}
+            >
+              <Icon name="plus" size={15} />
+              <span className="topbar-add-label">{t.manage.quick.add}</span>
+            </Link>
             <LanguageSwitcher />
             <span
               className={`badge ${isDemo ? 'badge--lime' : 'badge--ok'}`}

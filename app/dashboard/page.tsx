@@ -5,6 +5,7 @@ import { Icon, type IconName } from '@/components/icons'
 import { DemoBanner, EmptyState, KpiCard, PageHeader, SeverityBadge, StatusBadge } from '@/components/ui'
 import { requireViewer } from '@/lib/auth'
 import { getDashboardData } from '@/lib/data/dashboard'
+import { getManageData, type ProjectStatus } from '@/lib/data/master'
 import {
   formatDateLong,
   formatDateShort,
@@ -41,12 +42,20 @@ const STATUS_COLORS: Record<InventoryStatus, string> = {
   overstock: '#2a5b8c',
 }
 
+const PROJECT_TONE: Record<ProjectStatus, string> = {
+  planning: 'badge--neutral',
+  active: 'badge--healthy',
+  on_hold: 'badge--high',
+  completed: 'badge--ink',
+}
+
 export default async function DashboardPage() {
   const locale = await getLocale()
   const t = getDictionary(locale)
   const c = t.controlTower
   const viewer = await requireViewer()
-  const data = await getDashboardData(viewer, locale)
+  const [data, manage] = await Promise.all([getDashboardData(viewer, locale), getManageData(viewer)])
+  const mp = t.manage.projects
 
   const totalPositions = data.inventory.length
   const totalValue = data.inventory.reduce((sum, row) => sum + row.onHand * row.unitCost, 0)
@@ -76,11 +85,19 @@ export default async function DashboardPage() {
         description={interpolate(c.description, { date: formatDateLong(data.snapshotDate, locale) })}
         actions={
           <>
+            <Link href="/dashboard/manage?tab=products" className="btn btn-primary btn-sm">
+              <Icon name="plus" size={15} />
+              {t.manage.quick.addItem}
+            </Link>
+            <Link href="/dashboard/manage?tab=projects" className="btn btn-outline btn-sm">
+              <Icon name="plus" size={15} />
+              {t.manage.quick.addProject}
+            </Link>
             <Link href="/dashboard/forecast" className="btn btn-outline btn-sm">
               <Icon name="forecast" size={15} />
               {c.viewForecast}
             </Link>
-            <Link href="/dashboard/planner" className="btn btn-primary btn-sm">
+            <Link href="/dashboard/planner" className="btn btn-outline btn-sm">
               <Icon name="planner" size={15} />
               {c.testScenario}
             </Link>
@@ -93,7 +110,8 @@ export default async function DashboardPage() {
       {totalPositions === 0 ? (
         <div className="card">
           <EmptyState icon="inventory" title={c.emptyTitle} description={c.emptyDesc}>
-            <Link href="/dashboard/data" className="btn btn-outline btn-sm mt-8">
+            <Link href="/dashboard/manage?tab=products" className="btn btn-primary btn-sm mt-8">
+              <Icon name="plus" size={15} />
               {c.emptyAction}
             </Link>
           </EmptyState>
@@ -346,6 +364,56 @@ export default async function DashboardPage() {
                 </Link>
               </div>
             </article>
+          </section>
+
+          {/* Proyek & inisiatif */}
+          <section className="card">
+            <div className="card-head">
+              <div>
+                <h2 className="card-title">{mp.title}</h2>
+                <p className="card-sub">{mp.sub}</p>
+              </div>
+              <Link href="/dashboard/manage?tab=projects" className="btn btn-outline btn-sm nowrap">
+                <Icon name="plus" size={15} />
+                {t.manage.quick.addProject}
+              </Link>
+            </div>
+            {manage.projects.length === 0 ? (
+              <EmptyState icon="layers" title={mp.empty} description={mp.sub}>
+                <Link href="/dashboard/manage?tab=projects" className="btn btn-primary btn-sm mt-8">
+                  <Icon name="plus" size={15} />
+                  {mp.addTitle}
+                </Link>
+              </EmptyState>
+            ) : (
+              <div className="manage-list" style={{ padding: '18px 22px 22px' }}>
+                {manage.projects.slice(0, 6).map((project) => {
+                  const timeline =
+                    project.startDate || project.targetDate
+                      ? interpolate(mp.dateRange, {
+                          start: project.startDate ? formatDateShort(project.startDate, locale) : '—',
+                          end: project.targetDate ? formatDateShort(project.targetDate, locale) : '—',
+                        })
+                      : mp.noDate
+                  return (
+                    <article key={project.id} className="manage-list-item">
+                      <div className="manage-list-main">
+                        <div className="row wrap">
+                          <span className={`badge ${PROJECT_TONE[project.status]}`}>{mp.status[project.status]}</span>
+                          <span className="mono">{project.code}</span>
+                        </div>
+                        <strong>{project.name}</strong>
+                        {project.description ? <p>{project.description}</p> : null}
+                        <span className="manage-list-meta">
+                          {mp.colOwner}: {project.owner || mp.noOwner} · {mp.colTimeline}: {timeline}
+                          {project.budget !== null ? ` · ${mp.colBudget}: ${formatRupiahCompact(project.budget, locale)}` : ''}
+                        </span>
+                      </div>
+                    </article>
+                  )
+                })}
+              </div>
+            )}
           </section>
         </div>
       )}

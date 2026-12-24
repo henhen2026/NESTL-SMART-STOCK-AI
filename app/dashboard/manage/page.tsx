@@ -75,6 +75,7 @@ export default async function ManagePage({
           <Notice tone="info">{m.readOnlyHint}</Notice>
           <ManageClient
             products={manage.products}
+            projects={manage.projects}
             locations={manage.locations}
             scenarios={manage.scenarios}
             positions={data.inventory}

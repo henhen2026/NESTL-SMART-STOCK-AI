@@ -2169,6 +2169,17 @@ img, svg {
   gap: 8px;
 }
 
+.topbar-add {
+  white-space: nowrap;
+  flex: none;
+}
+
+@media (max-width: 720px) {
+  .topbar-add-label {
+    display: none;
+  }
+}
+
 .manage-form {
   display: flex;
   flex-direction: column;

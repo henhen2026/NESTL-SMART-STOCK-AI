@@ -3,17 +3,25 @@
 import { useActionState, useEffect, useState } from 'react'
 import { Icon } from '@/components/icons'
 import { SeverityBadge, StatusBadge } from '@/components/ui'
-import { formatDateLong, formatDecimal, formatNumber, formatRupiahCompact } from '@/lib/format'
+import { formatDateLong, formatDateShort, formatDecimal, formatNumber, formatRupiahCompact } from '@/lib/format'
 import { interpolate } from '@/lib/i18n/format'
 import { useI18n } from '@/lib/i18n/provider'
-import type { MasterLocation, MasterProduct, MasterScenario } from '@/lib/data/master'
+import type {
+  MasterLocation,
+  MasterProduct,
+  MasterProject,
+  MasterScenario,
+  ProjectStatus,
+} from '@/lib/data/master'
 import type { AlertItem, InventoryRecord } from '@/lib/types'
 import {
+  deleteProjectAction,
   deleteScenarioAction,
   saveAlertAction,
   saveInventoryAction,
   saveLocationAction,
   saveProductAction,
+  saveProjectAction,
   saveScenarioAction,
   setAlertStatusAction,
   toggleLocationAction,
@@ -21,11 +29,12 @@ import {
   type ManageActionState,
 } from './actions'
 
-type Tab = 'products' | 'locations' | 'inventory' | 'alerts' | 'scenarios'
-const TABS: Tab[] = ['products', 'locations', 'inventory', 'alerts', 'scenarios']
+type Tab = 'products' | 'projects' | 'locations' | 'inventory' | 'alerts' | 'scenarios'
+const TABS: Tab[] = ['products', 'projects', 'locations', 'inventory', 'alerts', 'scenarios']
 
 type ManageClientProps = {
   products: MasterProduct[]
+  projects: MasterProject[]
   locations: MasterLocation[]
   scenarios: MasterScenario[]
   positions: InventoryRecord[]
@@ -452,11 +461,180 @@ function ScenarioForm({ positions }: { positions: InventoryRecord[] }) {
 }
 
 /* -------------------------------------------------------------------------- */
+/* Proyek                                                                      */
+/* -------------------------------------------------------------------------- */
+
+const PROJECT_STATUSES: ProjectStatus[] = ['planning', 'active', 'on_hold', 'completed']
+
+function projectStatusTone(status: ProjectStatus): string {
+  if (status === 'active') return 'badge--healthy'
+  if (status === 'on_hold') return 'badge--high'
+  if (status === 'completed') return 'badge--ink'
+  return 'badge--neutral'
+}
+
+function ProjectForm({
+  project,
+  products,
+  locations,
+  onDone,
+}: {
+  project?: MasterProject
+  products: MasterProduct[]
+  locations: MasterLocation[]
+  onDone?: () => void
+}) {
+  const { t } = useI18n()
+  const m = t.manage
+  const fl = m.fieldLabels
+  const p = m.projects
+  const [state, action, pending] = useActionState<ManageActionState, FormData>(saveProjectAction, undefined)
+  const prefix = project ? `project-${project.id}` : 'project-new'
+
+  useEffect(() => {
+    if (state?.ok) onDone?.()
+  }, [state, onDone])
+
+  return (
+    <form action={action} className="manage-form">
+      {project ? <input type="hidden" name="id" value={project.id} /> : null}
+      <StateBanner state={state} />
+      <div className="form-grid">
+        <div className="field">
+          <label htmlFor={`${prefix}-code`}>{fl.code}</label>
+          <input
+            id={`${prefix}-code`}
+            name="code"
+            className="input"
+            required
+            maxLength={40}
+            placeholder={p.codePlaceholder}
+            defaultValue={project?.code ?? ''}
+          />
+        </div>
+        <div className="field">
+          <label htmlFor={`${prefix}-name`}>{fl.name}</label>
+          <input
+            id={`${prefix}-name`}
+            name="name"
+            className="input"
+            required
+            maxLength={160}
+            placeholder={p.namePlaceholder}
+            defaultValue={project?.name ?? ''}
+          />
+        </div>
+        <div className="field">
+          <label htmlFor={`${prefix}-owner`}>{fl.owner}</label>
+          <input
+            id={`${prefix}-owner`}
+            name="owner"
+            className="input"
+            maxLength={120}
+            placeholder={p.ownerPlaceholder}
+            defaultValue={project?.owner ?? ''}
+          />
+        </div>
+        <div className="field">
+          <label htmlFor={`${prefix}-status`}>{fl.status}</label>
+          <select id={`${prefix}-status`} name="status" className="select-input" defaultValue={project?.status ?? 'active'}>
+            {PROJECT_STATUSES.map((status) => (
+              <option key={status} value={status}>
+                {p.status[status]}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="field">
+          <label htmlFor={`${prefix}-start`}>{fl.startDate}</label>
+          <input
+            id={`${prefix}-start`}
+            name="startDate"
+            type="date"
+            className="input"
+            defaultValue={project?.startDate ?? ''}
+          />
+        </div>
+        <div className="field">
+          <label htmlFor={`${prefix}-target`}>{fl.targetDate}</label>
+          <input
+            id={`${prefix}-target`}
+            name="targetDate"
+            type="date"
+            className="input"
+            defaultValue={project?.targetDate ?? ''}
+          />
+        </div>
+        <div className="field">
+          <label htmlFor={`${prefix}-budget`}>{fl.budget}</label>
+          <input
+            id={`${prefix}-budget`}
+            name="budget"
+            type="number"
+            min={0}
+            step="1000"
+            className="input"
+            placeholder="0"
+            defaultValue={project?.budget ?? ''}
+          />
+        </div>
+        <div className="field">
+          <label htmlFor={`${prefix}-product`}>{fl.product}</label>
+          <select id={`${prefix}-product`} name="productId" className="select-input" defaultValue={project?.productId ?? ''}>
+            <option value="">{p.noneOption}</option>
+            {products.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.name} ({item.sku})
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="field">
+          <label htmlFor={`${prefix}-location`}>{fl.location}</label>
+          <select
+            id={`${prefix}-location`}
+            name="locationId"
+            className="select-input"
+            defaultValue={project?.locationId ?? ''}
+          >
+            <option value="">{p.noneOption}</option>
+            {locations.map((loc) => (
+              <option key={loc.id} value={loc.id}>
+                {loc.name} ({loc.code})
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+      <div className="field">
+        <label htmlFor={`${prefix}-desc`}>{fl.description}</label>
+        <textarea
+          id={`${prefix}-desc`}
+          name="description"
+          className="input textarea"
+          rows={3}
+          maxLength={2000}
+          placeholder={p.descPlaceholder}
+          defaultValue={project?.description ?? ''}
+        />
+      </div>
+      <div className="form-actions">
+        <button type="submit" className="btn btn-primary btn-sm" disabled={pending}>
+          <Icon name={project ? 'check' : 'plus'} size={15} />
+          {pending ? '…' : p.save}
+        </button>
+      </div>
+    </form>
+  )
+}
+
+/* -------------------------------------------------------------------------- */
 /* Halaman                                                                    */
 /* -------------------------------------------------------------------------- */
 
 export function ManageClient({
   products,
+  projects,
   locations,
   scenarios,
   positions,
@@ -473,8 +651,10 @@ export function ManageClient({
   const [tab, setTab] = useState<Tab>(startTab)
   const [editProductId, setEditProductId] = useState<string | null>(null)
   const [editLocationId, setEditLocationId] = useState<string | null>(null)
+  const [editProjectId, setEditProjectId] = useState<string | null>(null)
   const editingProduct = products.find((p) => p.id === editProductId)
   const editingLocation = locations.find((l) => l.id === editLocationId)
+  const editingProject = projects.find((p) => p.id === editProjectId)
 
   const uniquePositions = (() => {
     const map = new Map<string, InventoryRecord>()
@@ -496,6 +676,7 @@ export function ManageClient({
           >
             {m.tabs[key]}
             {key === 'products' ? <span className="count">{products.length}</span> : null}
+            {key === 'projects' ? <span className="count">{projects.length}</span> : null}
             {key === 'locations' ? <span className="count">{locations.length}</span> : null}
             {key === 'alerts' ? <span className="count">{alerts.length}</span> : null}
             {key === 'scenarios' ? <span className="count">{scenarios.length}</span> : null}
@@ -595,6 +776,115 @@ export function ManageClient({
                     ))}
                   </tbody>
                 </table>
+              </div>
+            )}
+          </section>
+        </div>
+      ) : null}
+
+      {tab === 'projects' ? (
+        <div className="stack">
+          <section className="card card-pad">
+            <div className="card-head" style={{ padding: 0 }}>
+              <div>
+                <h2 className="card-title">{m.projects.title}</h2>
+                <p className="card-sub">{m.projects.sub}</p>
+              </div>
+            </div>
+            {canManageOps ? (
+              <>
+                <h3 className="manage-subtitle">{editingProject ? m.projects.editTitle : m.projects.addTitle}</h3>
+                <ProjectForm
+                  key={editingProject?.id ?? 'new-project'}
+                  project={editingProject}
+                  products={products}
+                  locations={locations}
+                  onDone={() => setEditProjectId(null)}
+                />
+                {editingProject ? (
+                  <div className="form-actions">
+                    <button type="button" className="btn btn-ghost btn-sm" onClick={() => setEditProjectId(null)}>
+                      {m.projects.close}
+                    </button>
+                  </div>
+                ) : null}
+              </>
+            ) : (
+              <div className="mt-16">
+                <ReadOnlyHint text={m.errors.forbiddenOps} />
+              </div>
+            )}
+          </section>
+
+          <section className="card card-pad">
+            <div className="card-head" style={{ padding: 0 }}>
+              <h2 className="card-title">{m.projects.listTitle}</h2>
+            </div>
+            {projects.length === 0 ? (
+              <p className="manage-empty">{m.projects.empty}</p>
+            ) : (
+              <div className="manage-list mt-16">
+                {projects.map((project) => {
+                  const timeline =
+                    project.startDate || project.targetDate
+                      ? interpolate(m.projects.dateRange, {
+                          start: project.startDate ? formatDateShort(project.startDate, locale) : '—',
+                          end: project.targetDate ? formatDateShort(project.targetDate, locale) : '—',
+                        })
+                      : m.projects.noDate
+                  return (
+                    <article key={project.id} className="manage-list-item">
+                      <div className="manage-list-main">
+                        <div className="row wrap">
+                          <span className={`badge ${projectStatusTone(project.status)}`}>
+                            {m.projects.status[project.status]}
+                          </span>
+                          <span className="mono">{project.code}</span>
+                        </div>
+                        <strong>{project.name}</strong>
+                        {project.description ? <p>{project.description}</p> : null}
+                        <span className="manage-list-meta">
+                          {m.projects.colOwner}: {project.owner || m.projects.noOwner} · {m.projects.colTimeline}: {timeline}
+                          {project.budget !== null ? ` · ${m.projects.colBudget}: ${formatRupiahCompact(project.budget, locale)}` : ''}
+                        </span>
+                        {(project.productName !== '—' || project.locationName !== '—') && (
+                          <span className="manage-list-meta">
+                            {m.projects.colRelated}: {project.productName} · {project.locationName}
+                          </span>
+                        )}
+                        <span className="manage-list-meta">
+                          {formatDateLong(project.createdAt, locale)}
+                          {project.createdBy ? ` · ${project.createdBy}` : ''}
+                        </span>
+                      </div>
+                      {canManageOps ? (
+                        <div className="row-actions">
+                          <button
+                            type="button"
+                            className="btn btn-outline btn-sm"
+                            onClick={() => setEditProjectId(project.id)}
+                          >
+                            <Icon name="edit" size={14} />
+                            {m.projects.edit}
+                          </button>
+                          {canManageMaster ? (
+                            <form action={deleteProjectAction}>
+                              <input type="hidden" name="id" value={project.id} />
+                              <button
+                                type="submit"
+                                className="btn btn-ghost btn-sm"
+                                aria-label={`${m.projects.delete} ${project.name}`}
+                              >
+                                <Icon name="trash" size={14} />
+                                {m.projects.delete}
+                              </button>
+                            </form>
+                          ) : null}
+                        </div>
+                      ) : null}
+                    </article>
+                  )
+                })}
               </div>
             )}
           </section>

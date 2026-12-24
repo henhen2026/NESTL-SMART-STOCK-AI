@@ -441,6 +441,103 @@ export async function deleteScenarioAction(formData: FormData): Promise<void> {
 }
 
 /* -------------------------------------------------------------------------- */
+/* Proyek                                                                      */
+/* -------------------------------------------------------------------------- */
+
+const PROJECT_STATUSES = ['planning', 'active', 'on_hold', 'completed'] as const
+
+export async function saveProjectAction(
+  _prev: ManageActionState,
+  formData: FormData,
+): Promise<ManageActionState> {
+  const g = await guard('ops')
+  if (!g.ok) return { error: g.error }
+  const { t, sql, viewer } = g
+  const fl = t.manage.fieldLabels
+  const errors = t.manage.errors
+
+  const id = uuidOrNull(formData, 'id')
+  const code = text(formData, 'code', 40)
+  const name = text(formData, 'name', 160)
+  const description = text(formData, 'description', 2000)
+  const owner = text(formData, 'owner', 120)
+  const status = text(formData, 'status', 20)
+  const startDate = text(formData, 'startDate', 10)
+  const targetDate = text(formData, 'targetDate', 10)
+  const budget = numberOf(formData, 'budget')
+  const productId = uuidOrNull(formData, 'productId')
+  const locationId = uuidOrNull(formData, 'locationId')
+
+  if (!code) return { error: errors.required.replace('{field}', fl.code) }
+  if (!name) return { error: errors.required.replace('{field}', fl.name) }
+  if (!(PROJECT_STATUSES as readonly string[]).includes(status)) {
+    return { error: errors.invalidValue.replace('{field}', fl.status) }
+  }
+  if (startDate && (!DATE_RE.test(startDate) || Number.isNaN(Date.parse(startDate)))) {
+    return { error: errors.invalidValue.replace('{field}', fl.startDate) }
+  }
+  if (targetDate && (!DATE_RE.test(targetDate) || Number.isNaN(Date.parse(targetDate)))) {
+    return { error: errors.invalidValue.replace('{field}', fl.targetDate) }
+  }
+  if (startDate && targetDate && targetDate < startDate) {
+    return { error: errors.invalidValue.replace('{field}', fl.targetDate) }
+  }
+  if (budget !== null && (budget < 0 || budget > 1e15)) {
+    return { error: errors.invalidNumber.replace('{field}', fl.budget) }
+  }
+
+  const start = startDate || null
+  const target = targetDate || null
+  const budgetValue = budget === null ? null : budget
+
+  try {
+    let savedId = id
+    if (id) {
+      const rows = (await sql`
+        update public.projects
+        set code = ${code}, name = ${name}, description = ${description}, owner = ${owner},
+            status = ${status}, start_date = ${start}, target_date = ${target}, budget = ${budgetValue},
+            product_id = ${productId}, location_id = ${locationId}, updated_at = now()
+        where id = ${id}
+        returning id
+      `) as Array<{ id: string }>
+      if (rows.length === 0) return { error: errors.notFound }
+    } else {
+      const rows = (await sql`
+        insert into public.projects
+          (code, name, description, owner, status, start_date, target_date, budget, product_id, location_id, created_by)
+        values
+          (${code}, ${name}, ${description}, ${owner}, ${status}, ${start}, ${target}, ${budgetValue},
+           ${productId}, ${locationId}, ${viewer.id})
+        returning id
+      `) as Array<{ id: string }>
+      savedId = rows[0]?.id ?? null
+    }
+    await audit(sql, viewer.id, id ? 'update' : 'create', 'project', savedId, { code, name, status })
+    refresh()
+    return { ok: t.manage.success.projectSaved }
+  } catch (error) {
+    return fail(error, t)
+  }
+}
+
+export async function deleteProjectAction(formData: FormData): Promise<void> {
+  const g = await guard('master')
+  if (!g.ok) return
+  const id = uuidOrNull(formData, 'id')
+  if (!id) return
+  try {
+    const rows = (await g.sql`delete from public.projects where id = ${id} returning name`) as Array<{ name: string }>
+    if (rows[0]) {
+      await audit(g.sql, g.viewer.id, 'delete', 'project', id, { name: rows[0].name })
+      refresh()
+    }
+  } catch {
+    // Abaikan.
+  }
+}
+
+/* -------------------------------------------------------------------------- */
 /* Alert                                                                      */
 /* -------------------------------------------------------------------------- */
 

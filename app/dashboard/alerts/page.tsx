@@ -32,9 +32,9 @@ export default async function AlertsPage() {
         description={a.description}
         actions={
           <>
-            <Link href="/dashboard/inventory" className="btn btn-outline btn-sm">
-              <Icon name="inventory" size={15} />
-              {a.inventory}
+            <Link href="/dashboard/manage?tab=products" className="btn btn-outline btn-sm">
+              <Icon name="plus" size={15} />
+              {t.manage.quick.addItem}
             </Link>
             <Link href="/dashboard/planner" className="btn btn-primary btn-sm">
               <Icon name="planner" size={15} />
