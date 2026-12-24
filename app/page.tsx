@@ -10,7 +10,7 @@ import { getDictionary } from '@/lib/i18n/dictionaries'
 import { interpolate } from '@/lib/i18n/format'
 import { getLocale } from '@/lib/i18n/server'
 
-const HERO_VIDEO_ID = 'yGzNd62H8yU'
+const HERO_VIDEO_ID = 'h9yOEoJ5XpA'
 const HERO_VIDEO_SRC =
   `https://www.youtube-nocookie.com/embed/${HERO_VIDEO_ID}` +
   `?autoplay=1&mute=1&controls=0&loop=1&playlist=${HERO_VIDEO_ID}` +
