@@ -24,6 +24,7 @@ export default async function AboutPage() {
   return (
     <div className="landing">
       <section className="hero about-hero">
+        <div className="about-hero-bg" aria-hidden="true" />
         <nav className="landing-nav" aria-label={a.navAria}>
           <Brand href="/" light />
           <div className="landing-nav-links">
