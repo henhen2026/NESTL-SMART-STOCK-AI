@@ -446,6 +446,7 @@ img, svg {
 
 .landing-nav-links a { transition: color 0.15s ease; }
 .landing-nav-links a:hover { color: #fff; }
+.landing-nav-links a[aria-current="page"] { color: var(--lime); }
 
 .landing-nav-cta {
   display: flex;
@@ -767,6 +768,16 @@ img, svg {
   color: var(--red);
 }
 
+.impact-card .num {
+  font-family: inherit;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--green);
+}
+
 .problem-card h3 {
   font-size: 18px;
   font-weight: 700;
@@ -860,6 +871,20 @@ img, svg {
   text-transform: uppercase;
   color: var(--green);
 }
+
+/* Versi tiga kolom untuk langkah "Cara kerja" */
+.loop-grid--3 { grid-template-columns: repeat(3, 1fr); }
+.loop-grid--3 .loop-step:nth-child(3) { border-right: 0; background: linear-gradient(180deg, #eef6dc, #f9fcf0); }
+
+/* Halaman Tentang Kami */
+.about-hero .hero-inner {
+  grid-template-columns: minmax(0, 1fr);
+  padding-top: 64px;
+  padding-bottom: 76px;
+}
+.about-hero .hero-title { max-width: 920px; }
+.about-hero .hero-lead { max-width: 760px; }
+.about-hero .hero-actions { margin-top: 30px; }
 
 /* Modules */
 .module-grid {
@@ -2029,6 +2054,9 @@ img, svg {
   .loop-grid { grid-template-columns: repeat(2, 1fr); }
   .loop-step:nth-child(2) { border-right: 0; }
   .loop-step:nth-child(1), .loop-step:nth-child(2) { border-bottom: 1px solid var(--line); }
+  .loop-grid--3 { grid-template-columns: repeat(3, 1fr); }
+  .loop-grid--3 .loop-step:nth-child(1), .loop-grid--3 .loop-step:nth-child(2) { border-bottom: 0; }
+  .loop-grid--3 .loop-step:nth-child(2) { border-right: 1px solid var(--line); }
   .grid-2-1, .grid-1-2 { grid-template-columns: minmax(0, 1fr); }
   .planner-grid { grid-template-columns: minmax(0, 1fr); }
 }
@@ -2084,6 +2112,9 @@ img, svg {
   .logout-btn { padding: 0 10px; }
   .main-content { padding: 22px 18px 44px; }
   .arch-wrap { padding: 30px 24px; }
+  .loop-grid--3 { grid-template-columns: 1fr; }
+  .loop-grid--3 .loop-step { border-right: 0; border-bottom: 1px solid var(--line); }
+  .loop-grid--3 .loop-step:last-child { border-bottom: 0; }
   .arch-note { grid-template-columns: 1fr; gap: 18px; }
   .problem-quote { grid-template-columns: 1fr; gap: 12px; padding: 24px; }
   .table-detail-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -2100,6 +2131,7 @@ img, svg {
   .float-card--alert { top: -16px; right: -6px; }
   .float-card--ok { left: -6px; bottom: -14px; }
   .problem-grid, .module-grid, .roadmap-grid, .loop-grid, .arch-grid { grid-template-columns: 1fr; }
+  .loop-grid--3 .loop-step { border-right: 0; }
   .loop-step { border-right: 0; border-bottom: 1px solid var(--line); }
   .loop-step:last-child { border-bottom: 0; }
   .stat-band-inner { grid-template-columns: 1fr; }

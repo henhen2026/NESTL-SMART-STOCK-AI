@@ -1,30 +1,20 @@
 import Link from 'next/link'
 import { Brand } from '@/components/brand'
 import { ForecastChart } from '@/components/charts'
-import { Icon, type IconName } from '@/components/icons'
+import { CountUpText } from '@/components/count-up'
+import { Icon } from '@/components/icons'
 import { LanguageSwitcher } from '@/components/language-switcher'
-import { buildDemoDashboard, buildLandingBaseline, buildLandingPreviewSeries } from '@/lib/demo-data'
+import { buildDemoDashboard, buildLandingPreviewSeries } from '@/lib/demo-data'
 import { formatNumber } from '@/lib/format'
 import { getDictionary } from '@/lib/i18n/dictionaries'
 import { interpolate } from '@/lib/i18n/format'
 import { getLocale } from '@/lib/i18n/server'
-import { simulateScenario } from '@/lib/simulation'
 
 const HERO_VIDEO_ID = 'yGzNd62H8yU'
 const HERO_VIDEO_SRC =
   `https://www.youtube-nocookie.com/embed/${HERO_VIDEO_ID}` +
   `?autoplay=1&mute=1&controls=0&loop=1&playlist=${HERO_VIDEO_ID}` +
   '&playsinline=1&modestbranding=1&rel=0&iv_load_policy=3&disablekb=1&fs=0&cc_load_policy=0'
-
-const MODULE_ICONS: IconName[] = ['dashboard', 'forecast', 'inventory', 'planner', 'alerts', 'data']
-const MODULE_HREFS: string[] = [
-  '/login?next=/dashboard',
-  '/login?next=/dashboard/forecast',
-  '/login?next=/dashboard/inventory',
-  '/login?next=/dashboard/planner',
-  '/login?next=/dashboard/alerts',
-  '/login?next=/dashboard/data',
-]
 
 export default async function LandingPage() {
   const locale = await getLocale()
@@ -33,14 +23,6 @@ export default async function LandingPage() {
 
   const previewSeries = buildLandingPreviewSeries(locale)
   const nextForecast = previewSeries.find((p) => p.p50 !== null)
-  const baselineInput = buildLandingBaseline()
-  const baselineResult = simulateScenario(baselineInput.base, {
-    promoUpliftPct: 0,
-    demandChangePct: 0,
-    leadTimeDeltaDays: 0,
-    serviceLevelPct: 97,
-  })
-  const scenarioResult = simulateScenario(baselineInput.base, baselineInput.input)
   const demo = buildDemoDashboard(locale)
 
   const positionCount = demo.inventory.length
@@ -77,11 +59,10 @@ export default async function LandingPage() {
         <nav className="landing-nav" aria-label={l.navAria}>
           <Brand href="/" light />
           <div className="landing-nav-links">
-            <a href="#masalah">{l.nav.problems}</a>
-            <a href="#solusi">{l.nav.solution}</a>
-            <a href="#modul">{l.nav.modules}</a>
-            <a href="#arsitektur">{l.nav.architecture}</a>
-            <a href="#roadmap">{l.nav.roadmap}</a>
+            <a href="#dampak">{l.nav.impact}</a>
+            <a href="#cara-kerja">{l.nav.how}</a>
+            <a href="#pilot">{l.nav.pilot}</a>
+            <Link href="/about">{l.nav.about}</Link>
           </div>
           <div className="landing-nav-cta">
             <LanguageSwitcher tone="dark" />
@@ -109,7 +90,7 @@ export default async function LandingPage() {
                 {l.hero.ctaPrimary}
                 <Icon name="arrowRight" size={17} />
               </Link>
-              <a href="#solusi" className="btn btn-outline-light btn-lg">
+              <a href="#cara-kerja" className="btn btn-outline-light btn-lg">
                 {l.hero.ctaSecondary}
               </a>
             </div>
@@ -182,7 +163,9 @@ export default async function LandingPage() {
           {stats.map((stat) => (
             <div className="stat" key={stat.tag}>
               <span className="stat-tag">{stat.tag}</span>
-              <strong>{stat.value}</strong>
+              <strong>
+                <CountUpText value={stat.value} locale={locale} />
+              </strong>
               <span>{stat.text}</span>
             </div>
           ))}
@@ -190,60 +173,51 @@ export default async function LandingPage() {
       </div>
 
       {/* ------------------------------------------------------------------ */}
-      {/* Masalah                                                            */}
+      {/* Dampak                                                             */}
       {/* ------------------------------------------------------------------ */}
-      <section className="section" id="masalah">
+      <section className="section" id="dampak">
         <div className="section-head">
           <div>
-            <span className="eyebrow">{l.problems.eyebrow}</span>
+            <span className="eyebrow">{l.impact.eyebrow}</span>
             <h2 className="section-title">
-              {l.problems.titleBefore}
-              <em>{l.problems.titleEm}</em>
-              {l.problems.titleAfter}
+              {l.impact.titleBefore}
+              <em>{l.impact.titleEm}</em>
+              {l.impact.titleAfter}
             </h2>
           </div>
-          <p className="section-desc">{l.problems.desc}</p>
+          <p className="section-desc">{l.impact.desc}</p>
         </div>
 
         <div className="problem-grid">
-          {l.problems.items.map((item) => (
-            <article className="problem-card" key={item.no}>
-              <span className="num">{item.no}</span>
+          {l.impact.items.map((item) => (
+            <article className="problem-card impact-card" key={item.title}>
+              <span className="num">{item.tag}</span>
               <h3>{item.title}</h3>
               <p>{item.body}</p>
               <span className="metric">{item.metric}</span>
             </article>
           ))}
         </div>
-
-        <div className="problem-quote">
-          <Icon name="quote" size={30} />
-          <p>
-            {l.problems.quoteBefore}
-            <span>{l.problems.quoteEm}</span>
-            {l.problems.quoteAfter}
-          </p>
-        </div>
       </section>
 
       {/* ------------------------------------------------------------------ */}
-      {/* Solusi                                                            */}
+      {/* Cara kerja                                                         */}
       {/* ------------------------------------------------------------------ */}
-      <section className="section" id="solusi">
+      <section className="section" id="cara-kerja">
         <div className="section-head">
           <div>
-            <span className="eyebrow">{l.solution.eyebrow}</span>
+            <span className="eyebrow">{l.how.eyebrow}</span>
             <h2 className="section-title">
-              {l.solution.titleBefore}
-              <em>{l.solution.titleEm}</em>
-              {l.solution.titleAfter}
+              {l.how.titleBefore}
+              <em>{l.how.titleEm}</em>
+              {l.how.titleAfter}
             </h2>
           </div>
-          <p className="section-desc">{l.solution.desc}</p>
+          <p className="section-desc">{l.how.desc}</p>
         </div>
 
-        <div className="loop-grid">
-          {l.solution.items.map((step) => (
+        <div className="loop-grid loop-grid--3">
+          {l.how.items.map((step) => (
             <div className="loop-step" key={step.no}>
               <div className="step-no">{step.no}</div>
               <h3>{step.title}</h3>
@@ -255,107 +229,23 @@ export default async function LandingPage() {
       </section>
 
       {/* ------------------------------------------------------------------ */}
-      {/* Modul                                                              */}
+      {/* Pilot                                                              */}
       {/* ------------------------------------------------------------------ */}
-      <section className="section" id="modul">
+      <section className="section" id="pilot">
         <div className="section-head">
           <div>
-            <span className="eyebrow">{l.modules.eyebrow}</span>
+            <span className="eyebrow">{l.pilot.eyebrow}</span>
             <h2 className="section-title">
-              {l.modules.titleBefore}
-              <em>{l.modules.titleEm}</em>
-              {l.modules.titleAfter}
+              {l.pilot.titleBefore}
+              <em>{l.pilot.titleEm}</em>
+              {l.pilot.titleAfter}
             </h2>
           </div>
-          <p className="section-desc">{l.modules.desc}</p>
-        </div>
-
-        <div className="module-grid">
-          {l.modules.items.map((mod, index) => (
-            <Link className="module-card" key={mod.title} href={MODULE_HREFS[index] ?? '/login'}>
-              <span className="module-icon">
-                <Icon name={MODULE_ICONS[index] ?? 'data'} size={20} />
-              </span>
-              <h3>{mod.title}</h3>
-              <p>{mod.body}</p>
-              <span className="module-meta">
-                {mod.meta}
-                <Icon name="arrowUpRight" size={14} />
-              </span>
-              {index === 3 ? (
-                <span className="badge badge--lime" style={{ alignSelf: 'flex-start' }}>
-                  {interpolate(l.modules.plannerExample, {
-                    base: formatNumber(baselineResult.orderQty, locale),
-                    scenario: formatNumber(scenarioResult.orderQty, locale),
-                  })}
-                </span>
-              ) : null}
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      {/* ------------------------------------------------------------------ */}
-      {/* Arsitektur                                                         */}
-      {/* ------------------------------------------------------------------ */}
-      <section className="section" id="arsitektur">
-        <div className="section-head">
-          <div>
-            <span className="eyebrow">{l.architecture.eyebrow}</span>
-            <h2 className="section-title">
-              {l.architecture.titleBefore}
-              <em>{l.architecture.titleEm}</em>
-              {l.architecture.titleAfter}
-            </h2>
-          </div>
-          <p className="section-desc">{l.architecture.desc}</p>
-        </div>
-
-        <div className="arch-wrap">
-          <div className="arch-grid">
-            {l.architecture.columns.map((col, index) => (
-              <div className={`arch-col${index === 1 ? ' arch-col--accent' : ''}`} key={col.title}>
-                <h4>{col.title}</h4>
-                <ul>
-                  {col.items.map((item) => (
-                    <li key={item}>
-                      <Icon name="check" size={14} />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-          <div className="arch-note">
-            {l.architecture.notes.map((note) => (
-              <div key={note.title}>
-                <h4>{note.title}</h4>
-                <p>{note.body}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ------------------------------------------------------------------ */}
-      {/* Roadmap                                                            */}
-      {/* ------------------------------------------------------------------ */}
-      <section className="section" id="roadmap">
-        <div className="section-head">
-          <div>
-            <span className="eyebrow">{l.roadmap.eyebrow}</span>
-            <h2 className="section-title">
-              {l.roadmap.titleBefore}
-              <em>{l.roadmap.titleEm}</em>
-              {l.roadmap.titleAfter}
-            </h2>
-          </div>
-          <p className="section-desc">{l.roadmap.desc}</p>
+          <p className="section-desc">{l.pilot.desc}</p>
         </div>
 
         <div className="roadmap-grid">
-          {l.roadmap.items.map((phase) => (
+          {l.pilot.items.map((phase) => (
             <div className="roadmap-card" key={phase.phase}>
               <span>{phase.phase}</span>
               <h3>{phase.title}</h3>
@@ -406,8 +296,7 @@ export default async function LandingPage() {
         <div className="footer-links">
           <Link href="/login">{l.footer.login}</Link>
           <Link href="/login?next=/dashboard">{l.footer.dashboard}</Link>
-          <a href="#masalah">{l.footer.problems}</a>
-          <a href="#arsitektur">{l.footer.architecture}</a>
+          <Link href="/about">{l.footer.about}</Link>
         </div>
       </footer>
     </div>
