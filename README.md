@@ -50,7 +50,7 @@ Aplikasi ini menunjukkan bagaimana satu *loop* AI yang tertutup — **sinyal →
 Halaman publik:
 
 - **Landing page** (`/`) — ringkasan masalah, solusi AI, modul, arsitektur teknis, roadmap, dan CTA ke dashboard.
-- **Login** (`/login`) — login email + password (mode live) atau **Masuk dengan Mode Demo** (tanpa kredensial). Setelah login, peran `admin` diarahkan ke `/admin`, peran lain ke `/dashboard`; mode demo selalu ke `/dashboard`.
+- **Login** (`/login`) — login email + password (mode live), **akun user siap pakai** (kartu akun `manager@smartstock.local` dan `planner@smartstock.local` dengan tombol **Masuk cepat** untuk langsung mencoba tambah/ubah data), atau **Masuk dengan Mode Demo** (tanpa kredensial, hanya-baca). Setelah login, peran `admin` diarahkan ke `/admin`, peran lain ke `/dashboard`; mode demo selalu ke `/dashboard`.
 - **Health check** (`/api/health`) — status aplikasi dan mode aktif tanpa membocorkan nilai env.
 
 Fitur non-fungsional:
@@ -326,7 +326,7 @@ vercel --prod
 ### Checklist pasca-deploy
 
 - [ ] `https://<domain>/api/health` → `"status":"ok"`, `"mode":"live"`, `"database":"configured"`.
-- [ ] `/login` → **Masuk dengan Mode Demo** bekerja (data sintetis).
+- [ ] `/login` → **Masuk dengan Mode Demo** bekerja (data sintetis, hanya-baca), dan tombol **Masuk cepat** pada kartu akun user (`manager`/`planner`) berhasil masuk ke `/dashboard` dengan akses tulis.
 - [ ] `/login` → login `planner@smartstock.local` bekerja dan halaman menampilkan badge **Live · Neon**.
 - [ ] Ganti password akun contoh di produksi: `npm run user:create -- email "PasswordKuat" "Nama" manager` (dengan `DATABASE_URL` produksi).
 - [ ] `NEXT_PUBLIC_APP_URL` sudah berisi domain produksi, lalu redeploy bila diubah.

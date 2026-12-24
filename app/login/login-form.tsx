@@ -14,6 +14,10 @@ export function LoginForm({ configured, next }: LoginFormProps) {
   const { t } = useI18n()
   const a = t.auth
   const [state, formAction, pending] = useActionState<LoginState, FormData>(loginAction, undefined)
+  const [quickState, quickAction, quickPending] = useActionState<LoginState, FormData>(
+    loginAction,
+    undefined,
+  )
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
@@ -93,6 +97,45 @@ export function LoginForm({ configured, next }: LoginFormProps) {
           {!pending ? <Icon name="arrowRight" size={17} /> : null}
         </button>
       </form>
+
+      {configured ? (
+        <div className="auth-accounts">
+          <p className="auth-accounts-title">
+            <Icon name="user" size={15} />
+            {a.accountsTitle}
+          </p>
+          <p className="auth-accounts-text">{a.accountsText}</p>
+          {quickState?.error ? (
+            <div className="form-error" role="alert">
+              <Icon name="alertCircle" size={16} />
+              <span>{quickState.error}</span>
+            </div>
+          ) : null}
+          <ul className="auth-account-list">
+            {a.accounts.map((account) => (
+              <li key={account.email} className="auth-account">
+                <div className="auth-account-info">
+                  <strong>{account.name}</strong>
+                  <span>
+                    {account.role} · {account.access}
+                  </span>
+                  <code>{account.email}</code>
+                  <code>{account.password}</code>
+                </div>
+                <form action={quickAction}>
+                  <input type="hidden" name="email" value={account.email} />
+                  <input type="hidden" name="password" value={account.password} />
+                  <input type="hidden" name="next" value={next} />
+                  <button type="submit" className="btn btn-outline btn-sm" disabled={quickPending}>
+                    <Icon name="arrowRight" size={14} />
+                    {quickPending ? a.submitting : a.accountsQuick}
+                  </button>
+                </form>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
 
       <div className="divider">{a.divider}</div>
 

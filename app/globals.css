@@ -1365,6 +1365,65 @@ img, svg {
   margin-bottom: 12px;
 }
 
+.auth-accounts {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 22px;
+}
+.auth-accounts-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.auth-accounts-title svg { flex: none; color: var(--green); }
+.auth-accounts-text {
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.auth-account-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.auth-account {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+}
+.auth-account-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.auth-account-info strong { font-size: 13px; font-weight: 700; color: var(--ink); }
+.auth-account-info span { font-size: 11.5px; line-height: 1.4; color: var(--muted); }
+.auth-account-info code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--ink-3);
+  overflow-wrap: anywhere;
+}
+.auth-account form { flex: none; }
+@media (max-width: 440px) {
+  .auth-account { flex-direction: column; align-items: stretch; }
+  .auth-account form .btn { width: 100%; }
+}
+
 .auth-footnote {
   margin-top: 24px;
   font-size: 12.5px;

@@ -107,8 +107,28 @@ const id = {
     submit: 'Masuk',
     divider: 'atau',
     demoText:
-      'Ingin langsung melihat dashboard? Masuk sebagai tamu demo dengan data sintetis. Sesi berlaku 8 jam dan tidak pernah menyentuh database Neon.',
+      'Ingin langsung melihat dashboard? Masuk sebagai tamu demo dengan data sintetis (hanya-baca, tanpa mengubah database Neon). Sesi berlaku 8 jam. Untuk mencoba menambah atau mengubah data, gunakan akun user di atas.',
     demoButton: 'Masuk dengan Mode Demo',
+    accountsTitle: 'Akun user siap pakai',
+    accountsText:
+      'Mode demo bersifat hanya-baca. Untuk menambah atau mengubah data (produk, lokasi, stok, alert, skenario, proyek), masuk dengan salah satu akun user live di bawah — klik “Masuk cepat” untuk langsung ke dashboard user.',
+    accountsQuick: 'Masuk cepat',
+    accounts: [
+      {
+        name: 'Budi Santoso',
+        role: 'Supply Chain Manager',
+        access: 'Akses penuh: master data + operasi',
+        email: 'manager@smartstock.local',
+        password: 'SmartStock#2026',
+      },
+      {
+        name: 'Rani Pratama',
+        role: 'Demand Planner',
+        access: 'Operasi: alert, proyek, skenario',
+        email: 'planner@smartstock.local',
+        password: 'SmartStock#2026',
+      },
+    ],
     footnoteBefore: 'Kredensial database hanya dipakai di server. Jangan pernah memberi prefix',
     footnoteMid: 'pada',
     footnoteEnd: '.',
@@ -1469,8 +1489,28 @@ const en: Dictionary = {
     submit: 'Sign in',
     divider: 'or',
     demoText:
-      'Want to see the dashboard right away? Enter as a demo guest with synthetic data. The session lasts 8 hours and never touches the Neon database.',
+      'Want to see the dashboard right away? Enter as a demo guest with synthetic data (read-only, never changes the Neon database). The session lasts 8 hours. To try adding or editing data, use a user account below.',
     demoButton: 'Enter Demo Mode',
+    accountsTitle: 'Ready-to-use user accounts',
+    accountsText:
+      'Demo mode is read-only. To add or edit data (products, locations, stock, alerts, scenarios, projects), sign in with one of the live user accounts below — click “Quick sign in” to go straight to the user dashboard.',
+    accountsQuick: 'Quick sign in',
+    accounts: [
+      {
+        name: 'Budi Santoso',
+        role: 'Supply Chain Manager',
+        access: 'Full access: master data + operations',
+        email: 'manager@smartstock.local',
+        password: 'SmartStock#2026',
+      },
+      {
+        name: 'Rani Pratama',
+        role: 'Demand Planner',
+        access: 'Operations: alerts, projects, scenarios',
+        email: 'planner@smartstock.local',
+        password: 'SmartStock#2026',
+      },
+    ],
     footnoteBefore: 'Database credentials are used on the server only. Never give the',
     footnoteMid: 'prefix to',
     footnoteEnd: '.',
