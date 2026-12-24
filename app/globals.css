@@ -684,6 +684,15 @@ img, svg {
   color: var(--ink);
 }
 
+/* Angka yang dianimasikan di dalam <strong> tetap memakai ukuran besar aslinya. */
+.stat strong span {
+  display: inline;
+  margin-top: 0;
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
+}
+
 .stat span {
   display: block;
   margin-top: 6px;
